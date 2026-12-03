@@ -1,0 +1,59 @@
+.binance-new-user-guide {
+  position: fixed;
+  z-index: 60;
+  inset-inline: 0.75rem;
+  bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  max-width: 42rem;
+  margin-inline: auto;
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid var(--app-border);
+  border-top: 2px solid var(--app-accent);
+  border-radius: 0.35rem;
+  background: var(--app-surface);
+  color: var(--app-text-primary);
+}
+
+@media (min-width: 720px) {
+  .binance-new-user-guide { grid-template-columns: minmax(0, 1fr) 12rem; align-items: center; }
+}
+
+@media (min-width: 900px) {
+  .binance-new-user-guide { bottom: 1.25rem; }
+}
+
+.binance-new-user-guide-kicker {
+  margin: 0 0 0.2rem;
+  color: var(--app-accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.binance-new-user-guide h2 { margin: 0; font-size: 1rem; font-weight: 700; }
+.binance-new-user-guide p { margin: 0.3rem 0 0; color: var(--app-text-secondary); line-height: 1.4; }
+
+.binance-new-user-guide-code {
+  color: var(--app-text-primary);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.binance-new-user-guide-error { color: var(--app-danger, #d93025); }
+
+.binance-new-user-guide-actions { display: flex; flex-direction: column; gap: 0.25rem; }
+
+.binance-new-user-guide-primary,
+.binance-new-user-guide-skip {
+  border: 0;
+  border-radius: 0.25rem;
+  padding: 0.7rem 0.85rem;
+  font: inherit;
+  font-weight: 700;
+}
+
+.binance-new-user-guide-primary { background: var(--app-accent); color: var(--app-on-action, #161a1e); }
+.binance-new-user-guide-skip { background: transparent; color: var(--app-text-secondary); text-align: center; }
+.binance-new-user-guide button:disabled { opacity: 0.55; }

@@ -26,3 +26,10 @@ authenticated pages. Rebuild after setting the links.
 
 The API origin is set separately through `VITE_API_BASE`. Keep this aligned
 with the backend's `brand.json`. Rebuild the frontend after changing the file.
+
+The Android download is built from these same files, for whichever `style` is
+selected. `npm run apk` reads the frontend name, colors, and icon together with
+`frontend_origin` in `backend/brand.json`, writes `android/twa-manifest.json`,
+and builds an APK that opens that site. The file is published at
+`public/downloads/app.apk`. Keep `android/release.keystore` and
+`android/signing.local.properties`; replacing them changes the app identity.

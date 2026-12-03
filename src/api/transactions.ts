@@ -16,6 +16,7 @@ export type Transaction = {
   reference: string | null;
   created_at: string;
   is_internal: boolean;
+  demo_signal?: boolean;
 };
 
 export function getTransactions(page = 1, category: "all" | "transfers" | "signals" = "transfers") {

@@ -1,0 +1,25 @@
+import { useT } from "@/i18n/I18nProvider";
+import type { NewUserGuideController } from "../useNewUserGuide";
+import "./binance-new-user-guide.css";
+
+export function BinanceNewUserGuide({ guide }: { guide: NewUserGuideController }) {
+  const t = useT();
+  return (
+    <section className="binance-new-user-guide" role="dialog" aria-labelledby="binance-guide-title">
+      <div className="binance-new-user-guide-copy">
+        <p className="binance-new-user-guide-kicker">{t(`tour.${guide.step}Kicker`)}</p>
+        <h2 id="binance-guide-title">{t(`tour.${guide.step}Title`)}</h2>
+        <p>{t(`tour.${guide.step}Body`)}</p>
+        {guide.step === "signal" && <p className="binance-new-user-guide-code" dir="ltr">{guide.demoCode}</p>}
+        {guide.error && <p role="alert" className="binance-new-user-guide-error">{t(guide.error)}</p>}
+      </div>
+      <div className="binance-new-user-guide-actions">
+        {guide.step === "welcome" && <button type="button" className="binance-new-user-guide-primary" onClick={guide.showDeposit}>{t("tour.nextDeposit")}</button>}
+        {guide.step === "deposit" && <button type="button" className="binance-new-user-guide-primary" onClick={guide.showSignal}>{t("tour.nextSignal")}</button>}
+        {guide.step === "signal" && <button type="button" className="binance-new-user-guide-primary" disabled={guide.busy} onClick={() => void guide.implement()}>{t(guide.busy ? "tour.working" : "tour.implement")}</button>}
+        {guide.step === "profit" && <button type="button" className="binance-new-user-guide-primary" disabled={guide.busy} onClick={() => void guide.finish()}>{t("tour.done")}</button>}
+        {guide.step !== "profit" && <button type="button" className="binance-new-user-guide-skip" disabled={guide.busy} onClick={() => void guide.skip()}>{t("tour.skip")}</button>}
+      </div>
+    </section>
+  );
+}

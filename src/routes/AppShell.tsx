@@ -4,6 +4,7 @@ import { AppHeader } from "@/components/layout/AppHeader";
 import { FloatingSupport } from "@/components/layout/FloatingSupport";
 import { WebPushPrompt } from "@/features/notifications/components/WebPushPrompt";
 import { SignalArrival } from "@/features/signals/SignalArrival";
+import { NewUserGuide } from "@/features/guide/NewUserGuide";
 import { brandConfig } from "@/config/site";
 import { useT } from "@/i18n/I18nProvider";
 import { Wallet, ChartNoAxesCombined, Receipt, User, ArrowUpRight, ArrowDownLeft } from "lucide-react";
@@ -23,6 +24,7 @@ export function AppShell() {
       <div className="app-content">{(["/", "/activity", "/market", "/profile"].includes(path) || path.startsWith("/asset/")) && <AppHeader/>}<Outlet /></div>
       <WebPushPrompt />
       <SignalArrival />
+      <NewUserGuide />
       <BottomNav />
       <FloatingSupport key={path}/>
     </div>

@@ -31,7 +31,10 @@ export function useSendFlow(asset: WalletAsset) {
     const current = wallet.assets.find(item => item.network === asset.network && item.symbol === asset.symbol);
     if (!current?.supports_withdrawals || !fees[asset.symbol]) throw new Error("transfer.unavailable");
     if (address.trim().toLowerCase() === wallet.address.toLowerCase()) throw new Error("transfer.sameAddress");
-    if (units(amount) > units(current.available_balance)) throw new Error("transfer.insufficient");
+    const sendable = current.withdrawable_balance ?? current.available_balance;
+    if (units(amount) > units(sendable)) {
+      throw new Error(units(sendable) < units(current.available_balance) && units(amount) <= units(current.available_balance) ? "transfer.demoProfitLocked" : "transfer.insufficient");
+    }
     const quote = withdrawQuote(amount, fees[asset.symbol]);
     if (!quote.valid) throw new Error("transfer.belowMinimum");
     return quote;
@@ -59,7 +62,7 @@ export function useSendFlow(asset: WalletAsset) {
       } else if (err instanceof Error && err.message.startsWith("transfer.")) {
         setError(err.message);
       } else if (err instanceof ApiError) {
-        setError(err.code === "withdrawals_off" ? "transfer.paused" : err.code === "account_frozen" ? "transfer.frozen" : "transfer.rejected");
+        setError(err.code === "withdrawals_off" ? "transfer.paused" : err.code === "account_frozen" ? "transfer.frozen" : err.code === "demo_profit_locked" ? "transfer.demoProfitLocked" : "transfer.rejected");
       } else setError("transfer.loadError");
     } finally { lock.current = false; setBusy(false); }
   }

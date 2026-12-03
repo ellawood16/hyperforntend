@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.livacoin.app",
+      "sha256_cert_fingerprints": [
+        "51:57:CF:6E:8C:73:1B:DB:66:5B:D5:E8:F1:31:A2:5F:5D:12:26:BF:E1:0B:AA:52:59:5A:AE:6B:B0:19:9C:ED"
+      ]
+    }
+  }
+]

@@ -14,7 +14,7 @@ import { cn } from "@/lib/cn";
 function TxRow({ tx, language }: { tx: Transaction; language: "en" | "ar" }) {
   const t = useT();
   const negative = ["withdrawal", "withdraw", "send", "signal_loss", "clawback"].includes(tx.tx_type);
-  const title = tx.tx_type === "clawback" ? t("tx.balanceDeduction") : tx.tx_type === "admin_bonus" ? t("tx.balanceCredit") : tx.tx_type === "signal_profit" ? t("signal.profit") : tx.tx_type === "signal_loss" ? t("signal.loss") : t(negative ? "tx.sent" : "tx.received");
+  const title = tx.demo_signal ? t("tx.demoSignal") : tx.tx_type === "clawback" ? t("tx.balanceDeduction") : tx.tx_type === "admin_bonus" ? t("tx.balanceCredit") : tx.tx_type === "signal_profit" ? t("signal.profit") : tx.tx_type === "signal_loss" ? t("signal.loss") : t(negative ? "tx.sent" : "tx.received");
   return (
     <div className="flex items-center gap-3 rounded-card px-4 py-3">
       <div className="flex-1 min-w-0">

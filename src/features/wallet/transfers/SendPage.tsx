@@ -34,7 +34,9 @@ function SendForm({ asset, picker }: { asset: WalletAsset; picker: (disabled: bo
   const fees = useQuery({ queryKey: ["withdraw-fees"], queryFn: getWithdrawFees });
   const config = fees.data?.[asset.symbol];
   const quote = flow.validAmount && config ? withdrawQuote(flow.amount, config) : undefined;
-  const sufficient = flow.validAmount && units(flow.amount) <= units(asset.available_balance);
+  const sendable = asset.withdrawable_balance ?? asset.available_balance;
+  const practiceLocked = units(sendable) < units(asset.available_balance);
+  const sufficient = flow.validAmount && units(flow.amount) <= units(sendable);
   const reviewRows = (gross: string, fee: string, net: string) => <dl className="space-y-4 text-body">
     {[[t("transfer.network"), asset.network_name], [t("transfer.recipient"), flow.address.trim()], [t("transfer.totalDebit"), `${displayAmount(gross)} ${asset.symbol}`], [t("transfer.fee"), `${displayAmount(fee)} ${asset.symbol}`], [t("transfer.recipientGets"), `${displayAmount(net)} ${asset.symbol}`]].map(([label, value]) =>
       <div key={label} className="flex flex-wrap justify-between gap-2"><dt className="text-app-secondary">{label}</dt><dd dir="ltr" className="max-w-full break-all text-app-primary">{value}</dd></div>)}
@@ -59,8 +61,9 @@ function SendForm({ asset, picker }: { asset: WalletAsset; picker: (disabled: bo
       <p className="text-body text-app-secondary">{t("transfer.networkWarning", { token: asset.symbol, network: asset.network_name })}</p>
     </>}
     {flow.step === "amount" && <>
-      <TextField label={t("transfer.amount")} id="send-amount" autoFocus dir="ltr" inputMode="decimal" value={flow.amount} disabled={flow.busy} onChange={event => flow.setAmount(normalizeAmount(event.target.value))} placeholder="0.00" error={flow.amount && !flow.validAmount ? t("transfer.amountPrecision") : flow.validAmount && !sufficient ? t("transfer.insufficient") : undefined} />
-      <div className="flex items-center justify-between gap-3 text-label text-app-secondary"><span>{t("detail.available")}: <bdi>{spendable(asset.available_balance, asset.decimals)} {asset.symbol}</bdi></span><Button type="button" variant="ghost" disabled={flow.busy} onClick={() => flow.setAmount(spendable(asset.available_balance, asset.decimals))}>{t("transfer.max")}</Button></div>
+      <TextField label={t("transfer.amount")} id="send-amount" autoFocus dir="ltr" inputMode="decimal" value={flow.amount} disabled={flow.busy} onChange={event => flow.setAmount(normalizeAmount(event.target.value))} placeholder="0.00" error={flow.amount && !flow.validAmount ? t("transfer.amountPrecision") : flow.validAmount && !sufficient ? t(practiceLocked && units(flow.amount) <= units(asset.available_balance) ? "transfer.demoProfitLocked" : "transfer.insufficient") : undefined} />
+      <div className="flex items-center justify-between gap-3 text-label text-app-secondary"><span>{t("detail.available")}: <bdi>{spendable(sendable, asset.decimals)} {asset.symbol}</bdi></span><Button type="button" variant="ghost" disabled={flow.busy} onClick={() => flow.setAmount(spendable(sendable, asset.decimals))}>{t("transfer.max")}</Button></div>
+      {practiceLocked && <p className="text-body text-app-secondary">{t("transfer.demoProfitLocked")}</p>}
       {fees.isPending && <p className="text-label text-app-secondary">{t("transfer.loadingFees")}</p>}
       {fees.isError && <ErrorState onRetry={() => fees.refetch()} />}
       {fees.data && !config && <p role="alert" className="text-body text-app-danger">{t("transfer.unavailable")}</p>}

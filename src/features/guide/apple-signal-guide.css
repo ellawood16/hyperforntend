@@ -1,0 +1,62 @@
+.apple-signal-guide {
+  display: grid;
+  gap: 1rem;
+  max-width: 28rem;
+  margin: auto;
+  padding: 1.25rem 1rem 2.5rem;
+}
+
+.apple-signal-guide h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.apple-signal-guide-stage {
+  overflow: hidden;
+  border-radius: 1.6rem;
+  background: var(--app-background);
+}
+
+.apple-signal-guide-stage canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.apple-signal-guide-steps {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.apple-signal-guide-steps span {
+  width: 2rem;
+  height: 0.35rem;
+  border-radius: 99px;
+  background: var(--app-surface-muted);
+}
+
+.apple-signal-guide-steps span[data-on="true"] {
+  background: #3ad4ff;
+}
+
+.apple-signal-guide-kicker {
+  color: var(--app-text-secondary);
+  font-size: 0.85rem;
+}
+
+.apple-signal-guide-line {
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.apple-signal-guide-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.apple-signal-guide-note {
+  color: var(--app-text-secondary);
+  font-size: 0.8rem;
+}

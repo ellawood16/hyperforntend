@@ -19,6 +19,7 @@ export type WalletAsset = {
   amount_display: string;
   locked_balance: string;
   available_balance: string;
+  withdrawable_balance: string;
   value_usd: string;
   value_usd_display: string;
   price_usd: string;
@@ -37,6 +38,7 @@ export type Wallet = {
   usdt_balance: string;
   locked_balance: string;
   available_balance: string;
+  withdrawable_balance: string;
   total_balance: string;
   assets: WalletAsset[];
 };

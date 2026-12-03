@@ -97,10 +97,15 @@
 }
 
 :root[data-brand-style="apple"] {
-  --onboarding-primary: var(--color-verified-blue);
-  --onboarding-secondary: var(--color-price-up-green);
-  --onboarding-warm: #5e5ce6;
-  --app-nav-active: var(--onboarding-primary);
+  --onboarding-primary: #7c5cff;
+  --onboarding-secondary: #3ee08a;
+  --onboarding-warm: #3ad4ff;
+  --app-nav-active: #3ad4ff;
+  --app-verified: #3ad4ff;
+  --app-warning: #3ad4ff;
+  --app-accent: #7c5cff;
+  --app-action: #7c5cff;
+  --app-on-action: #ffffff;
 }
 
 :root[data-brand-style="binance"] {

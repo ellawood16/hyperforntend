@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { ArrowLeft, BadgeCheck, Bell, Check, ChevronRight, Languages, LogOut, Palette, ShieldCheck, Trash2, UserRound, Users } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Bell, BookOpen, Check, ChevronRight, Languages, LogOut, Palette, ShieldCheck, Trash2, UserRound, Users } from "lucide-react";
 import { changePassword, deleteAccount, updateLoginSecurity, updateProfile, type ProfileUpdate, type UserProfile } from "@/api/auth";
 import { ApiError } from "@/api/types";
 import { getKycStatus, type KycStatusResponse } from "@/api/kyc";
@@ -94,6 +94,7 @@ function ProfileOverview({ user, name, kyc, t, open, theme, language, onLogout }
         <button type="button" onClick={() => open("preferences")} className="flex min-h-14 w-full items-center gap-3 py-3 text-start"><Languages className="h-5 w-5 text-app-secondary" /><span className="flex-1 text-body-lg text-app-primary">{t("profile.language")}</span><span className="text-body text-app-secondary">{t(language === "ar" ? "profile.languageArabic" : "profile.languageEnglish")}</span></button>
         <Link to="/team" className="flex min-h-14 items-center gap-3 py-3"><Users className="h-5 w-5 text-app-secondary" /><span className="text-body-lg text-app-primary">{t("referral.team")}</span></Link>
         <Link to="/notifications" className="flex min-h-14 items-center gap-3 py-3"><Bell className="h-5 w-5 text-app-secondary" /><span className="text-body-lg text-app-primary">{t("profile.notifications")}</span></Link>
+        <Link to="/how" className="flex min-h-14 items-center gap-3 py-3"><BookOpen className="h-5 w-5 text-app-secondary" /><span className="text-body-lg text-app-primary">{t("profile.howItWorks")}</span></Link>
       </div>
     </section>
     <FooterActions t={t} onLogout={onLogout} />

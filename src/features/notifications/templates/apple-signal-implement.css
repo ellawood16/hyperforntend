@@ -6,7 +6,8 @@
   min-height: 2.4rem;
   padding: 0.5rem 1rem;
   border-radius: 0.95rem;
-  background: #3478f6;
+  background-color: transparent;
+  background-image: linear-gradient(100deg, #7b5cff 0%, #3ecbff 100%);
   color: #fff;
   font-size: var(--text-label);
   font-weight: 600;
@@ -14,8 +15,9 @@
 }
 
 :root[data-brand-style="apple"] .signal-implement--apple.is-done {
-  background: #e8e8ed;
-  color: #249b68;
+  background-image: none;
+  background-color: #1a2240;
+  color: #3ee08a;
   pointer-events: none;
 }
 
