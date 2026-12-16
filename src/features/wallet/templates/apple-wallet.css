@@ -1,5 +1,5 @@
-/* Apple home — plain, screen-merged composition (HIG plain list).
-   Interactive controls keep affordance; content sections are not cards. */
+/* Apple home. The balance is a gradient card. Copy trading, assets, and
+   team stay screen-merged, and the copy slider keeps its own motion. */
 
 .apple-home {
   --apple-scene: var(--onboarding-primary);
@@ -9,7 +9,7 @@
   isolation: isolate;
   max-width: 40rem;
   margin: auto;
-  padding: 0 1.25rem 3.5rem;
+  padding: calc(.85rem + env(safe-area-inset-top, 0px)) 1.25rem 3.5rem;
   color: var(--app-text-primary);
 }
 
@@ -22,117 +22,289 @@
   pointer-events: none;
 }
 
-.apple-home-balance {
-  padding: 1.25rem 0 1.75rem;
+.apple-balance-card {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  margin-top: .35rem;
+  padding: 1.15rem 1.15rem 1rem;
+  border-radius: 1.6rem;
+  color: #fff;
+  background:
+    radial-gradient(90% 80% at 100% 0%, rgb(255 255 255 / 22%), transparent 46%),
+    linear-gradient(145deg, #6a4bff 0%, #4a46f0 46%, #2f6dff 100%);
+  box-shadow: 0 16px 40px rgb(47 70 180 / 28%);
 }
 
-.apple-balance-line {
+.apple-balance-card-top {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: .75rem;
-  min-width: 0;
-  width: 100%;
 }
 
-.apple-balance-line p {
-  font-size: clamp(2.75rem, 11vw, 4.75rem);
-  line-height: 1.05;
+.apple-balance-card-top > span {
+  color: rgb(255 255 255 / 82%);
+  font-size: .92rem;
+  font-weight: 500;
+}
+
+:root[data-brand-style="apple"] .apple-balance-card-top button {
+  display: grid;
+  place-items: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 16%);
+  color: #fff;
+}
+
+.apple-balance-card-amount {
+  margin: .15rem 0 0;
+  font-size: clamp(2.6rem, 12vw, 3.4rem);
+  line-height: 1;
   font-weight: 700;
-  letter-spacing: -.07em;
+  letter-spacing: -.05em;
   overflow-wrap: anywhere;
 }
 
-.apple-balance-line button {
-  display: grid;
-  place-items: center;
-  flex: none;
-  margin-top: .35rem;
-  width: 2.75rem;
-  height: 2.75rem;
-  color: var(--apple-scene);
-  background: transparent;
-  border: 0;
-  border-radius: 0;
+.apple-balance-card-skeleton {
+  height: 3.2rem;
+  width: 11rem;
+  margin: .35rem 0;
+  background: rgb(255 255 255 / 22%);
 }
 
-.apple-home-actions {
+.apple-balance-card-error,
+.apple-balance-card-change {
+  margin: .35rem 0 .15rem;
+  color: rgb(255 255 255 / 82%);
+  font-size: .95rem;
+  font-weight: 500;
+}
+
+.apple-balance-card-assets {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-top: .85rem;
+  padding: .9rem 0;
+  border-top: 1px solid rgb(255 255 255 / 22%);
+  color: #fff;
+  font-weight: 600;
+}
+
+.apple-balance-card-assets > span {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  min-width: 0;
+}
+
+.apple-balance-card-chevron { flex: none; }
+
+[dir="rtl"] .apple-balance-card-chevron { transform: scaleX(-1); }
+
+.apple-balance-card-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .65rem;
-  margin-top: 1.5rem;
+  gap: .7rem;
+  margin-top: .25rem;
 }
 
-.apple-home-actions a {
+.apple-balance-card-actions a {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: .55rem;
+  gap: .4rem;
   min-width: 0;
-  min-height: 3.25rem;
+  min-height: 3rem;
   padding: .7rem .85rem;
-  border: 0;
-  border-radius: .85rem;
-  background: var(--apple-scene);
-  color: var(--color-pure-white);
+  border-radius: 999px;
+  background: #fff;
+  color: #16161d;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.apple-balance-card-actions a:hover { background: #f3f4f8; }
+
+.apple-promo { margin-top: 1.35rem; }
+
+.apple-section-heading,
+.apple-promo-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-bottom: .7rem;
+}
+
+.apple-section-heading h2,
+.apple-promo-heading h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+
+.apple-section-heading a,
+.apple-promo-heading a {
+  flex: none;
+  color: var(--app-text-secondary);
   font-size: .95rem;
   font-weight: 600;
-  letter-spacing: -.01em;
-  box-shadow: none;
-  transition: opacity .15s ease;
 }
 
-.apple-home-actions a:hover { opacity: .9; }
+.apple-promo-frame { position: relative; }
 
-.apple-home-actions a:nth-child(2) {
-  background: color-mix(in srgb, var(--apple-scene) 12%, transparent);
-  color: var(--apple-scene);
+.apple-promo-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  border-radius: 1.35rem;
 }
 
-.apple-home-actions a span {
+.apple-promo-track::-webkit-scrollbar { display: none; }
+
+.apple-promo-slide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem;
+  min-height: 8.6rem;
+  padding: 1.15rem 1.15rem 1.8rem;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  color: #fff;
+  background:
+    radial-gradient(80% 120% at 100% 20%, rgb(255 255 255 / 22%), transparent 46%),
+    linear-gradient(115deg, #6a46f5 0%, #4a4df2 48%, #2f78ff 100%);
+}
+
+.apple-promo-copy { display: grid; gap: .35rem; min-width: 0; }
+
+.apple-promo-copy strong {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+
+.apple-promo-copy > span {
+  display: inline;
+  color: rgb(255 255 255 / 84%);
+  font-size: .92rem;
+  line-height: 1.35;
+}
+
+.apple-promo-copy svg { display: inline; vertical-align: -3px; }
+
+.apple-promo-art {
   display: grid;
   place-items: center;
-  flex: none;
+  width: 5.6rem;
+  height: 4.4rem;
 }
 
-/* Assets: plain list flush to the screen — no card shell. */
-.apple-home .wallet-coin-preview {
-  margin: .25rem 0 0;
+.apple-promo-art svg { width: 5.6rem; height: 4.2rem; overflow: visible; }
+
+.apple-promo-art rect,
+.apple-promo-art circle {
+  fill: rgb(255 255 255 / 14%);
+  stroke: rgb(255 255 255 / 75%);
+  stroke-width: 1.8;
+}
+
+.apple-promo-art path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.apple-promo-art circle[r="3.2"] { fill: #fff; stroke: none; }
+
+.apple-promo-dots {
+  position: absolute;
+  inset-inline: 0;
+  bottom: .7rem;
+  display: flex;
+  justify-content: center;
+  gap: .35rem;
+  pointer-events: none;
+}
+
+.apple-promo-dots button {
+  width: .42rem;
+  height: .42rem;
   padding: 0;
   border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 45%);
+  pointer-events: auto;
 }
 
-.apple-home .wallet-coin-preview::before {
-  content: attr(aria-label);
-  display: block;
-  margin-bottom: .35rem;
-  padding-top: 1.35rem;
-  border-top: 1px solid var(--apple-rule);
-  color: var(--app-text-secondary);
-  font-size: .72rem;
-  font-weight: 650;
-  letter-spacing: .08em;
-  text-transform: uppercase;
+.apple-promo-dots button[aria-current="true"] { width: 1.05rem; background: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .apple-promo-track { scroll-behavior: auto; }
+  .apple-promo-dots button { transition: none; }
 }
+
+.apple-assets { margin-top: 1.5rem; }
+
+.apple-home .wallet-coin-preview {
+  margin: 0;
+  padding: .15rem 1rem;
+  border: 1px solid rgb(255 255 255 / 6%);
+  border-radius: 1.35rem;
+  background: #12182c;
+  box-shadow: 0 14px 34px rgb(0 0 0 / 22%);
+}
+
+.apple-home .wallet-coin-preview::before { content: none; }
 
 .apple-home .wallet-coin-row {
-  min-height: 3.5rem;
-  padding: .95rem 0;
+  min-height: 4.5rem;
+  padding: .85rem 0;
   border-radius: 0;
   background: transparent;
 }
 
 .apple-home .wallet-coin-row + .wallet-coin-row {
-  border-top: 1px solid var(--apple-rule);
+  border-top: 1px solid rgb(255 255 255 / 8%);
+}
+
+.apple-home .wallet-coin-row > img,
+.apple-home .wallet-coin-fallback {
+  width: 2.65rem;
+  height: 2.65rem;
 }
 
 .apple-home .wallet-coin-fallback {
-  background: color-mix(in srgb, var(--apple-scene) 12%, transparent);
-  color: var(--apple-scene);
+  background: color-mix(in srgb, var(--apple-scene) 24%, #12182c);
+  color: #fff;
 }
+
+.apple-home .wallet-coin-name strong,
+.apple-home .wallet-coin-price strong {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.apple-home .wallet-coin-name small,
+.apple-home .wallet-coin-price small {
+  margin-top: .2rem;
+  font-size: .78rem;
+}
+
+.apple-home .wallet-coin-price small { color: var(--app-text-secondary); }
 
 /* Copy + team embeds: merge into the page, strip card chrome. */
 .apple-home .copy-page-preview,
@@ -154,38 +326,108 @@
 }
 
 .apple-home .copy-page-preview {
-  margin: 0;
-  padding: 1.5rem 0 0;
-  border-top: 1px solid var(--apple-rule);
+  margin: 1.6rem 0 0;
+  padding: 0;
+  border-top: 0;
 }
 
-.apple-home .copy-page-preview .copy-page-body { padding: 0; }
+.apple-home .copy-page-preview .copy-page-body { padding: 0; gap: .85rem; }
 
 .apple-home .copy-preview-heading {
-  margin-bottom: .85rem;
+  margin-bottom: .15rem;
 }
 
 .apple-home .copy-preview-heading h2 {
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   font-weight: 700;
   letter-spacing: -.02em;
 }
 
 .apple-home .copy-preview-heading a {
-  color: var(--apple-scene);
-  font-size: .85rem;
+  color: var(--app-text-secondary);
+  font-size: .95rem;
   font-weight: 600;
 }
 
-.apple-home .copy-page-preview + .referral-embedded {
-  margin-top: 0;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--apple-rule);
+.apple-home .copy-slider-heading h3 {
+  font-size: .95rem;
+  font-weight: 650;
+}
+
+.apple-home .copy-slider-heading h3 > span {
+  background: #1a2240;
+  color: #c9d2ea;
+}
+
+.apple-home .copy-slider-controls button {
+  border-color: rgb(255 255 255 / 8%);
+  background: #12182c;
+  color: #fff;
+}
+
+.apple-home .copy-slider-controls button:hover:enabled {
+  background: #1a2240;
+  box-shadow: none;
+}
+
+.apple-home .copy-plan-slider {
+  grid-auto-columns: 100%;
+  scrollbar-width: none;
+  padding-block: .35rem .2rem;
+}
+
+.apple-home .copy-plan-slider::-webkit-scrollbar { display: none; }
+
+.apple-home .copy-plan.copy-plan-compact {
+  padding: 1.15rem;
+  border: 0;
+  border-radius: 1.35rem;
+  background:
+    radial-gradient(90% 80% at 100% 0%, rgb(124 92 255 / 18%), transparent 46%),
+    #161c33;
+  box-shadow: 0 14px 34px rgb(0 0 0 / 22%);
+}
+
+.apple-home .copy-plan-compact .copy-plan-person > :is(img, span) {
+  background: color-mix(in srgb, #7c5cff 35%, #12182c);
+  color: #fff;
+}
+
+.apple-home .copy-plan .copy-plan-duration {
+  border-color: rgb(255 255 255 / 10%);
+  background: rgb(255 255 255 / 4%);
+  color: #c9d2ea;
+}
+
+.apple-home .copy-plan-compact .copy-plan-return strong {
+  color: #3ee08a;
+}
+
+.apple-home .copy-plan-compact .copy-plan-return,
+.apple-home .copy-plan-return svg {
+  color: #3ad4ff;
+}
+
+:root[data-brand-style="apple"] .apple-home .copy-plan-compact .copy-plan-action {
+  min-height: 2.9rem;
+  border-radius: 999px;
+  background-color: transparent;
+  background-image: var(--apple-action-gradient);
+  color: #fff;
+  box-shadow: none;
+}
+
+.apple-home .copy-slider-range,
+.apple-home .copy-slider-empty {
+  color: var(--app-text-secondary);
 }
 
 .apple-home .referral-embedded {
   min-height: 0;
+  margin-top: 0;
+  padding-top: 1.5rem;
   padding-bottom: 0;
+  border-top: 1px solid var(--apple-rule);
 }
 
 .apple-home .referral-reference-hero {
@@ -264,5 +506,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .apple-home-actions a { transition: none; }
+  .apple-balance-card-actions a { transition: none; }
 }
