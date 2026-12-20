@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { chmodSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { apkManifestFromBrands } from "./apk-manifest.mjs";
+import { apkManifestFromBrands, twaAndroidManifestXml } from "./apk-manifest.mjs";
 
 const frontendRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repoRoot = resolve(frontendRoot, "..");
@@ -93,11 +93,6 @@ function signing(javaHome, manifest) {
 }
 
 function writeProject(manifest) {
-  const hosts = [manifest.host, ...manifest.additionalOrigins.map((origin) => new URL(origin).hostname)];
-  const hostData = [...new Set(hosts)].map((host) => `        <data android:scheme="https" android:host="${xml(host)}"/>`).join("\n");
-  const extraOrigins = manifest.additionalOrigins.length
-    ? `      <meta-data android:name="android.support.customtabs.trusted.ADDITIONAL_TRUSTED_ORIGINS" android:resource="@array/additional_trusted_origins"/>\n`
-    : "";
   write(resolve(androidRoot, "twa-manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
   write(resolve(androidRoot, "settings.gradle"), `pluginManagement {
     repositories { google(); mavenCentral(); gradlePluginPortal() }
@@ -126,8 +121,8 @@ android {
         applicationId "${manifest.packageId}"
         minSdk 21
         targetSdk 34
-        versionCode 1
-        versionName "1"
+        versionCode 2
+        versionName "2"
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -153,40 +148,7 @@ dependencies {
     implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.5.0"
 }
 `);
-  write(resolve(androidRoot, "app/src/main/AndroidManifest.xml"), `<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <uses-permission android:name="android.permission.INTERNET"/>
-    <queries>
-        <intent>
-            <action android:name="android.intent.action.VIEW"/>
-            <category android:name="android.intent.category.BROWSABLE"/>
-            <data android:scheme="https"/>
-        </intent>
-    </queries>
-    <application android:icon="@drawable/ic_launcher" android:label="@string/appName" android:theme="@style/Theme.App">
-        <activity android:name="com.google.androidbrowserhelper.trusted.LauncherActivity" android:exported="true">
-            <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL" android:value="@string/launchUrl"/>
-            <meta-data android:name="android.support.customtabs.trusted.FALLBACK_STRATEGY" android:value="@string/fallbackStrategy"/>
-            <meta-data android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR" android:value="@color/themeColor"/>
-            <meta-data android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR" android:value="@color/backgroundColor"/>
-            <meta-data android:name="android.support.customtabs.trusted.FILE_PROVIDER_AUTHORITY" android:value="\${applicationId}.fileprovider"/>
-${extraOrigins}            <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LAUNCHER"/>
-            </intent-filter>
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW"/>
-                <category android:name="android.intent.category.DEFAULT"/>
-                <category android:name="android.intent.category.BROWSABLE"/>
-${hostData}
-            </intent-filter>
-        </activity>
-        <provider android:name="androidx.core.content.FileProvider" android:authorities="\${applicationId}.fileprovider" android:exported="false" android:grantUriPermissions="true">
-            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/filepaths"/>
-        </provider>
-    </application>
-</manifest>
-`);
+  write(resolve(androidRoot, "app/src/main/AndroidManifest.xml"), twaAndroidManifestXml(manifest));
   write(resolve(androidRoot, "app/src/main/res/values/strings.xml"), `<resources>
     <string name="appName">${xml(manifest.name)}</string>
     <string name="launchUrl">${xml(manifest.startUrl)}</string>

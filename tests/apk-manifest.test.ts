@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { apkManifestFromBrands } from "../scripts/apk-manifest.mjs";
+import { apkManifestFromBrands, twaAndroidManifestXml } from "../scripts/apk-manifest.mjs";
 
 const backend = {
   frontend_origin: "https://www.livacoin.com",
@@ -42,4 +42,19 @@ test("a different brand site produces a different Android package", () => {
   );
   assert.equal(manifest.startUrl, "https://app.example.com/");
   assert.equal(manifest.packageId, "com.example.app");
+});
+
+test("the Android wrapper reads bar colors as resources and can open the WebView fallback", () => {
+  const xml = twaAndroidManifestXml(apkManifestFromBrands(
+    brand("anon", "#F56536", "#F0EDE8"),
+    backend,
+  ));
+  assert.match(xml, /STATUS_BAR_COLOR" android:resource="@color\/themeColor"/);
+  assert.match(xml, /NAVIGATION_BAR_COLOR" android:resource="@color\/backgroundColor"/);
+  assert.doesNotMatch(xml, /STATUS_BAR_COLOR" android:value=/);
+  assert.doesNotMatch(xml, /NAVIGATION_BAR_COLOR" android:value=/);
+  assert.match(xml, /WebViewFallbackActivity/);
+  assert.match(xml, /android.support.customtabs.action.CustomTabsService/);
+  assert.match(xml, /android:host="www.livacoin.com"/);
+  assert.match(xml, /android:host="livacoin.com"/);
 });
