@@ -4,6 +4,7 @@ import { CopyPlanSlider } from "./CopyPlanSlider";
 import { useCopyHistory } from "./useCopyHistory";
 import { formatCompactAmount } from "@/lib/format";
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getCopyPlans, startCopy, type CopyPlan } from "@/api/copyTrade";
 import { TopBar } from "@/components/layout/TopBar";
@@ -41,6 +42,6 @@ export function CopyTradePage({ preview = false }: { preview?: boolean }) {
     </div> : plans.data.plans.map(plan => <CopyPlanCard key={plan.id} plan={plan} enabled={plans.data.enabled} onSelect={plan => {setSelected(plan); setAmount(plan.min_investment);}} />))}
     </>}
     {!preview && tab === "copies" && <>{history.isPending && <p className="text-app-secondary">{ar ? "جارٍ التحميل…" : "Loading…"}</p>}{history.isError && <button onClick={() => history.refetch()}>{ar ? "إعادة المحاولة" : "Retry"}</button>}{history.data?.length === 0 && <p className="text-app-secondary">{ar ? "لا توجد نسخ بعد." : "No copies yet."}</p>}{history.data?.map(item => <CopyPositionCard copy={item} key={item.id}/>)}</>}
-    {selected && <div className="apple-picker-backdrop" onClick={() => !start.isPending && setSelected(null)}><section className="apple-picker" role="dialog" aria-modal="true" aria-label={selected.name} onClick={e => e.stopPropagation()}><header><h2>{selected.name}</h2><button disabled={start.isPending} aria-label={ar ? "إغلاق" : "Close"} onClick={() => setSelected(null)}>×</button></header><p>{formatCompactAmount(selected.profit_percent)}% · {selected.duration_days} {ar ? "يوم" : "days"}</p><label>{ar ? "المبلغ (USDT)" : "Amount (USDT)"}<input className="copy-amount" inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)}/></label>{start.isError && <p role="alert" className="text-app-danger">{start.error instanceof Error ? start.error.message : (ar ? "تعذر بدء النسخ" : "Unable to start copy")}</p>}<Button fullWidth loading={start.isPending} disabled={!amount} onClick={() => start.mutate()}>{ar ? "تأكيد" : "Confirm"}</Button></section></div>}
+    {selected && createPortal(<div className="apple-picker-backdrop" onClick={() => !start.isPending && setSelected(null)}><section className="apple-picker" role="dialog" aria-modal="true" aria-label={selected.name} onClick={e => e.stopPropagation()}><header><h2>{selected.name}</h2><button disabled={start.isPending} aria-label={ar ? "إغلاق" : "Close"} onClick={() => setSelected(null)}>×</button></header><p>{formatCompactAmount(selected.profit_percent)}% · {selected.duration_days} {ar ? "يوم" : "days"}</p><label>{ar ? "المبلغ (USDT)" : "Amount (USDT)"}<input className="copy-amount" inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)}/></label>{start.isError && <p role="alert" className="text-app-danger">{start.error instanceof Error ? start.error.message : (ar ? "تعذر بدء النسخ" : "Unable to start copy")}</p>}<Button fullWidth loading={start.isPending} disabled={!amount} onClick={() => start.mutate()}>{ar ? "تأكيد" : "Confirm"}</Button></section></div>, document.body)}
   </div></section>;
 }
