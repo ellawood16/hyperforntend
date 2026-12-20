@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import type { Plugin } from "vite";
 import brand from "../src/config/brand.json";
-import previews from "../src/config/link-previews.json";
+import previewConfig from "../src/config/link-previews.json";
 
 export type LinkPreview = {
   path: string;
@@ -67,11 +67,11 @@ export function applyPreview(html: string, preview: LinkPreview, origin: string)
   return withTitle.replace("</head>", `    ${block}\n  </head>`);
 }
 
-function siteOrigin(command: "serve" | "build"): string {
+function siteOrigin(command: "serve" | "build", siteUrl?: string): string {
   if (command === "serve") return "http://127.0.0.1:5173";
-  const brand = JSON.parse(readFileSync(new URL("../../backend/brand.json", import.meta.url), "utf8")) as { frontend_origin?: string };
-  if (!brand.frontend_origin?.startsWith("https://")) throw new Error("backend/brand.json frontend_origin must be an https URL for link previews.");
-  return brand.frontend_origin.replace(/\/$/, "");
+  const configured = siteUrl || (JSON.parse(readFileSync(new URL("../../backend/brand.json", import.meta.url), "utf8")) as { frontend_origin?: string }).frontend_origin;
+  if (!configured?.startsWith("https://")) throw new Error("Link previews need an https siteUrl.");
+  return configured.replace(/\/$/, "");
 }
 
 function defaultPreview(entries: LinkPreview[]): LinkPreview {
@@ -80,12 +80,13 @@ function defaultPreview(entries: LinkPreview[]): LinkPreview {
   return preview;
 }
 
-export function linkPreviews(entries: LinkPreview[] = previews): Plugin {
+export function linkPreviews(config: { siteUrl?: string; pages: LinkPreview[] } = previewConfig): Plugin {
   let origin = "http://127.0.0.1:5173";
+  const entries = config.pages;
   return {
     name: "link-previews",
-    configResolved(config) {
-      origin = siteOrigin(config.command);
+    configResolved(resolved) {
+      origin = siteOrigin(resolved.command, config.siteUrl);
     },
     transformIndexHtml: {
       order: "post",

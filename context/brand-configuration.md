@@ -28,11 +28,12 @@ The API origin is set separately through `VITE_API_BASE`. Keep this aligned
 with the backend's `brand.json`. Rebuild the frontend after changing the file.
 
 Share previews for Facebook, Telegram, and WhatsApp live in
-`src/config/link-previews.json`. Each entry has a `path`, Arabic or English
-`title`, `description`, and an `image` under `public/`. The `/` entry is the
-default card for the site. Add another path, rebuild, and deploy to publish a
-different card for that link. Preview images must be public files; Facebook
-reads the built HTML, not the React app.
+`src/config/link-previews.json`. `siteUrl` is the public address Facebook
+fetches, currently `https://livacoin.com`. Each page has a `path`, `title`,
+`description`, and an `image` under `public/`. The `/` entry is the default
+card. Add another path, rebuild, and deploy to publish a different card.
+Preview images must be public files; Facebook reads the built HTML, not the
+React app. A local change does not appear on livacoin.com until that deploy.
 
 The Android download is built from these same files, for whichever `style` is
 selected. `npm run apk` reads the frontend name, colors, and icon together with

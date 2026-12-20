@@ -1,8 +1,11 @@
-[
-  {
-    "path": "/",
-    "title": "LIVA — ابدأ الآن",
-    "description": "إشارات يومية، وجائزة الإحالة.",
-    "image": "/previews/default.jpg"
-  }
-]
+{
+  "siteUrl": "https://livacoin.com",
+  "pages": [
+    {
+      "path": "/",
+      "title": "LIVA — ابدأ الآن",
+      "description": "إشارات يومية، وجائزة الإحالة.",
+      "image": "/previews/default.jpg"
+    }
+  ]
+}
