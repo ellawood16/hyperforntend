@@ -6,6 +6,8 @@ import { TopBar } from "@/components/layout/TopBar";
 import { Button } from "@/components/shared/Button";
 import { useI18n, useT } from "@/i18n/I18nProvider";
 import { useAuth } from "@/state/AuthContext";
+import { siteConfig } from "@/config/site";
+import { facebookShareUrl, referralSharePayload, telegramShareUrl } from "./shareLinks";
 
 type InviteeProps = {
   summary: Awaited<ReturnType<typeof getReferrals>> | undefined;
@@ -26,6 +28,7 @@ export function TeamPage({ embedded = false }: { embedded?: boolean }) {
   const { user } = useAuth();
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
+  const [facebookHint, setFacebookHint] = useState(false);
   const [page, setPage] = useState(1);
   const [direction, setDirection] = useState<"next" | "previous">("next");
   const summary = useQuery({
@@ -40,18 +43,31 @@ export function TeamPage({ embedded = false }: { embedded?: boolean }) {
   };
   const inviteeProps = { summary: summary.data, onRetry: () => summary.refetch(), loading: summary.isPending, error: summary.isError, fetching: summary.isFetching, transitioning: summary.isPlaceholderData, direction, page, setPage: changePage, language };
 
+  const markCopied = () => {
+    setCopied(true);
+    setCopyError(false);
+    window.setTimeout(() => setCopied(false), 1800);
+  };
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(link);
-      setCopied(true);
-      setCopyError(false);
-      window.setTimeout(() => setCopied(false), 1800);
+      markCopied();
     } catch {
       setCopyError(true);
     }
   };
-  const shareFacebook = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}`;
-  const shareTelegram = `https://t.me/share/url?url=${encodeURIComponent(link)}`;
+  const shareText = t("referral.shareMessage", { brand: siteConfig.name });
+  const sharePayload = link ? referralSharePayload(shareText, link) : "";
+  const shareFacebook = facebookShareUrl(link, shareText);
+  const shareTelegram = telegramShareUrl(link, shareText);
+  const copyFacebookShare = () => {
+    if (!sharePayload) return;
+    void navigator.clipboard.writeText(sharePayload).then(() => {
+      markCopied();
+      setFacebookHint(true);
+      window.setTimeout(() => setFacebookHint(false), 3200);
+    }).catch(() => setCopyError(true));
+  };
 
   return <div className={`referral-reference${embedded ? " referral-embedded" : ""}`}>
     {!embedded && <TopBar title={t("referral.team")} back />}
@@ -60,7 +76,7 @@ export function TeamPage({ embedded = false }: { embedded?: boolean }) {
       <section className="referral-reference-card">
         <div className="referral-commission"><span>{t("referral.rewardRateLabel")}</span><strong><ReferralRates/></strong><small>{t("referral.rewardRateShort")}</small></div>
         <div className="referral-invite-panel"><div className="referral-link-row"><span>{t("referral.networkYou")}</span><strong dir="ltr">{user?.memo || "—"}</strong><button type="button" disabled={!user?.memo} aria-label={t("common.copy")} onClick={() => { if (user?.memo) void navigator.clipboard.writeText(user.memo).then(() => setCopied(true)).catch(() => setCopyError(true)); }}><Copy size={17}/></button></div><div className="referral-link-row"><span>{t("referral.yourLink")}</span><strong dir="ltr">{link || t("referral.codeUnavailable")}</strong><button type="button" disabled={!link} onClick={() => void copy()} aria-label={t("common.copy")}><Copy size={17}/></button></div>
-          <div className="referral-share-actions"><a className="referral-share-facebook" href={link ? shareFacebook : undefined} target="_blank" rel="noopener noreferrer" aria-disabled={!link}><span className="referral-social-facebook">f</span><small>Facebook</small></a><a className="referral-share-telegram" href={link ? shareTelegram : undefined} target="_blank" rel="noopener noreferrer" aria-disabled={!link}><span><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 3.5 18 20c-.2 1.1-.9 1.4-1.8.9l-5.1-3.8-2.5 2.4c-.3.3-.5.5-1 .5l.4-5.2 9.4-8.5c.4-.4-.1-.6-.6-.2L5.1 13.4.1 11.8c-1.1-.4-1.1-1.1.2-1.6L19.8 2.7c.9-.3 1.9.2 1.7.8Z"/></svg></span><small>Telegram</small></a><button className={`referral-share-copy${copied ? " is-copied" : ""}`} type="button" disabled={!link} onClick={() => void copy()}><span>{copied ? <Check size={20}/> : <Copy size={20}/>}</span><small>{t(copied ? "common.copied" : "common.copy")}</small></button></div>{copyError && <p role="alert">{t("referral.copyError")}</p>}</div>
+          <div className="referral-share-actions"><a className="referral-share-facebook" href={link ? shareFacebook : undefined} target="_blank" rel="noopener noreferrer" aria-disabled={!link} onClick={copyFacebookShare}><span className="referral-social-facebook">f</span><small>Facebook</small></a><a className="referral-share-telegram" href={link ? shareTelegram : undefined} target="_blank" rel="noopener noreferrer" aria-disabled={!link}><span><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 3.5 18 20c-.2 1.1-.9 1.4-1.8.9l-5.1-3.8-2.5 2.4c-.3.3-.5.5-1 .5l.4-5.2 9.4-8.5c.4-.4-.1-.6-.6-.2L5.1 13.4.1 11.8c-1.1-.4-1.1-1.1.2-1.6L19.8 2.7c.9-.3 1.9.2 1.7.8Z"/></svg></span><small>Telegram</small></a><button className={`referral-share-copy${copied ? " is-copied" : ""}`} type="button" disabled={!link} onClick={() => void copy()}><span>{copied ? <Check size={20}/> : <Copy size={20}/>}</span><small>{t(copied ? "common.copied" : "common.copy")}</small></button></div>{facebookHint && <p role="status">{t("referral.facebookShareHint")}</p>}{copyError && <p role="alert">{t("referral.copyError")}</p>}</div>
       </section>
       {!embedded && <>
       <section className="referral-overview" aria-label={t("referral.overview")}>
@@ -80,7 +96,16 @@ export function TeamPage({ embedded = false }: { embedded?: boolean }) {
 
 function ReferralRates() {
   const t = useT();
-  return <span className="referral-rate-values" dir="ltr"><span className="referral-rate referral-rate-direct">{t("referral.directRateValue")}</span><span className="referral-rate-join">{t("referral.rateJoin")}</span><span className="referral-rate referral-rate-second">{t("referral.secondRateValue")}</span></span>;
+  return <span className="referral-rate-values" dir="ltr"><ReferralRateBadge className="referral-rate-direct" value={t("referral.directRateValue")}/><span className="referral-rate-join">{t("referral.rateJoin")}</span><ReferralRateBadge className="referral-rate-second" value={t("referral.secondRateValue")}/></span>;
+}
+
+function ReferralRateBadge({ className, value }: { className: string; value: string }) {
+  return <span className={`referral-rate ${className}`}>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="currentColor" d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81C14.68 2.63 13.43 1.75 12 1.75s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91C2.64 9.33 1.75 10.57 1.75 12s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z"/>
+    </svg>
+    <span>{value}</span>
+  </span>;
 }
 
 function InviteeContent(props: InviteeProps) {

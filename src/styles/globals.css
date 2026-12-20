@@ -291,10 +291,13 @@
 .referral-share-actions > :is(a, button):hover > span { transform: translateY(calc(var(--spacing) * -.5)); box-shadow: 0 calc(var(--spacing) * 2) calc(var(--spacing) * 4) color-mix(in srgb, var(--referral-share-color) 25%, transparent); }
 .referral-share-actions > :is(a, button):active > span { transform: scale(.94); }
 .referral-share-actions > :is(a, button):focus-visible { outline: 2px solid var(--referral-share-color); outline-offset: var(--spacing); border-radius: var(--radius-chip); }
-.referral-rate-values, .referral-commission .referral-rate-values { display: inline-flex; align-items: baseline; gap: calc(var(--spacing) * 2); font: inherit; }
-.referral-rate, .referral-commission .referral-rate { display: inline-block; font: inherit; animation: referral-rate-breathe 3.6s ease-in-out infinite; }
-.referral-rate-direct, .referral-commission .referral-rate-direct { color: var(--app-success); }
-.referral-rate-second, .referral-commission .referral-rate-second { color: var(--app-verified); animation-delay: 1.8s; }
+.referral-rate-values, .referral-commission .referral-rate-values { display: inline-flex; align-items: center; gap: calc(var(--spacing) * 2); font: inherit; }
+.referral-rate, .referral-commission .referral-rate { position: relative; display: inline-grid; place-items: center; width: 2.85rem; height: 2.85rem; color: var(--color-pure-white); font-size: .78rem; font-weight: 800; line-height: 1; animation: referral-rate-breathe 3.6s ease-in-out infinite; }
+.referral-rate svg, .referral-commission .referral-rate svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.referral-rate > span, .referral-commission .referral-rate > span { position: relative; z-index: 1; color: var(--color-pure-white); font-size: inherit; }
+.referral-rate-direct svg, .referral-commission .referral-rate-direct svg { color: var(--app-success); }
+.referral-rate-second, .referral-commission .referral-rate-second { animation-delay: 1.8s; }
+.referral-rate-second svg, .referral-commission .referral-rate-second svg { color: var(--app-verified); }
 .referral-rate-join, .referral-commission .referral-rate-join { color: var(--app-text-secondary); font-size: .55em; font-weight: 500; }
 @keyframes referral-rate-breathe { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(calc(var(--spacing) * -.5)) scale(1.04); } }
 @media (prefers-reduced-motion: reduce) { .referral-rate, .referral-commission .referral-rate { animation: none; } .referral-share-actions > :is(a, button) > span { transition: none; } .referral-share-actions > :is(a, button):hover > span, .referral-share-actions > :is(a, button):active > span { transform: none; } }

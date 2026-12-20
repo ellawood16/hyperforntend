@@ -1,4 +1,5 @@
 import "./apk-manifest.test";
+import "./link-previews.test";
 import "./transfers.test";
 import "./notifications.test";
 import "./referrals.test";

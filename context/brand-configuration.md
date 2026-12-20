@@ -27,6 +27,13 @@ authenticated pages. Rebuild after setting the links.
 The API origin is set separately through `VITE_API_BASE`. Keep this aligned
 with the backend's `brand.json`. Rebuild the frontend after changing the file.
 
+Share previews for Facebook, Telegram, and WhatsApp live in
+`src/config/link-previews.json`. Each entry has a `path`, Arabic or English
+`title`, `description`, and an `image` under `public/`. The `/` entry is the
+default card for the site. Add another path, rebuild, and deploy to publish a
+different card for that link. Preview images must be public files; Facebook
+reads the built HTML, not the React app.
+
 The Android download is built from these same files, for whichever `style` is
 selected. `npm run apk` reads the frontend name, colors, and icon together with
 `frontend_origin` in `backend/brand.json`, writes `android/twa-manifest.json`,

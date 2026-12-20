@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { clearInvite, pendingInvite, rememberInvite } from "../src/features/referrals/inviteStorage";
+import { facebookShareUrl, referralSharePayload, telegramShareUrl } from "../src/features/referrals/shareLinks";
 
 test("invite attribution keeps the first valid code for 30 days and can be cleared", () => {
   const originalStorage = globalThis.localStorage;
@@ -33,4 +34,16 @@ test("invite attribution keeps the first valid code for 30 days and can be clear
     Date.now = originalNow;
     globalThis.localStorage = originalStorage;
   }
+});
+
+test("Facebook and Telegram shares include the invite text with the link", () => {
+  const link = "https://www.livacoin.com/r/ABC123";
+  const text = "Join me on LIVA. Sign up with my invite link and start earning.";
+  const facebook = new URL(facebookShareUrl(link, text));
+  const telegram = new URL(telegramShareUrl(link, text));
+  assert.equal(facebook.searchParams.get("u"), link);
+  assert.equal(facebook.searchParams.get("quote"), text);
+  assert.equal(telegram.searchParams.get("url"), link);
+  assert.equal(telegram.searchParams.get("text"), text);
+  assert.equal(referralSharePayload(text, link), `${text}\n${link}`);
 });

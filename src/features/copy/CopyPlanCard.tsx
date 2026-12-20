@@ -22,7 +22,7 @@ export function CopyPlanCard({ plan, enabled, compact = false, onSelect }: {
     </header>
     <div className="copy-plan-duration"><Clock3 aria-hidden="true" /><span>{t("copyTrade.days", { count: String(plan.duration_days) })}</span></div>
     <div className="copy-plan-return"><div><strong dir="ltr">+{formatCompactAmount(plan.profit_percent)}%</strong><p>{t("copyTrade.planReturn")}</p></div>{points.length > 1 && <svg viewBox="0 0 120 45" aria-hidden="true"><path d={path} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>}</div>
-    <div className="copy-plan-stats"><div><strong dir="ltr">{formatCompactAmount(plan.min_investment)} <small>USDT</small></strong><span>{t("copyTrade.minimum")}</span></div><div><strong><Users aria-hidden="true" />{plan.copiers}</strong><span>{t("copyTrade.copiers")}</span></div></div>
+    <div className="copy-plan-stats"><div><strong dir="ltr">{formatCompactAmount(plan.min_investment)} <small>USDT</small></strong><span>{t("copyTrade.minimum")}</span></div>{!compact && <div><strong><Users aria-hidden="true" />{plan.copiers}</strong><span>{t("copyTrade.copiers")}</span></div>}</div>
     {plan.description && !compact && <p>{plan.description}</p>}
     <Button fullWidth disabled={!enabled} onClick={() => onSelect(plan)} className="copy-plan-action">{t("common.copy")}</Button>
   </article>;

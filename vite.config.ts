@@ -2,9 +2,10 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath, URL } from "node:url";
 import { brandMetadata } from "./pwa/brandMetadata";
+import { linkPreviews } from "./pwa/linkPreviews";
 
 export default defineConfig({
-  plugins: [react(), brandMetadata()],
+  plugins: [react(), brandMetadata(), linkPreviews()],
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),

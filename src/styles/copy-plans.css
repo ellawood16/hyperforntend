@@ -35,6 +35,7 @@
 .copy-plan-stats strong { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing); font-size: var(--text-body); overflow-wrap: anywhere; }
 .copy-plan-stats strong small { font-size: var(--text-caption); font-weight: var(--text-label--font-weight); color: var(--app-text-secondary); }
 .copy-plan-stats strong svg { width: calc(var(--spacing) * 3.5); height: calc(var(--spacing) * 3.5); color: var(--app-text-secondary); }
+.copy-plan-compact .copy-plan-stats { grid-template-columns: minmax(0, 1fr); }
 .copy-plan-compact .copy-plan-stats span { margin-top: var(--spacing); font-size: var(--text-caption); }
 .copy-plan .copy-plan-action { margin-top: calc(var(--spacing) * 4); }
 .copy-plan-compact .copy-plan-action { min-height: calc(var(--spacing) * 11); background: var(--color-success-green); color: var(--color-pure-white); transition: transform .2s, box-shadow .2s, opacity .2s; }
