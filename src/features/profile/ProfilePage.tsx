@@ -11,6 +11,7 @@ import { useI18n, useT } from "@/i18n/I18nProvider";
 import { brandConfig } from "@/config/site";
 import { useAuth } from "@/state/AuthContext";
 import { useTheme } from "@/state/ThemeContext";
+import "./templates/apple-gold-profile.css";
 
 type View = "home" | "personal" | "security" | "password" | "delete" | "identity" | "preferences";
 type Translate = ReturnType<typeof useT>;
@@ -60,15 +61,17 @@ function ProfileOverview({ user, name, kyc, t, open, theme, language, onLogout }
     <section className="profile-menu"><h2>{t("profile.preferences")}</h2><div><button type="button" onClick={() => open("preferences")}><Palette/><span><strong>{t("profile.theme")}</strong><small>{t(theme === "dark" ? "profile.themeDark" : "profile.themeLight")}</small></span><ChevronRight/></button><button type="button" onClick={() => open("preferences")}><Languages/><span><strong>{t("profile.language")}</strong><small>{t(language === "ar" ? "profile.languageArabic" : "profile.languageEnglish")}</small></span><ChevronRight/></button><Link to="/team"><Users/><span><strong>{t("referral.team")}</strong></span><ChevronRight/></Link><Link to="/notifications"><Bell/><span><strong>{t("profile.notifications")}</strong></span><ChevronRight/></Link></div></section>
     <FooterActions t={t} onLogout={onLogout}/>
   </div>;
-  return <div className="brand-profile mx-auto max-w-3xl">
+  const gold = Boolean(user.gold_rank);
+  return <div className={`brand-profile mx-auto max-w-3xl${gold ? " apple-gold-profile" : ""}`}>
     <header className="brand-profile-identity space-y-4 pt-2">
       <span className="text-label font-semibold uppercase tracking-wider text-app-accent">{t("profile.account")}</span>
       <div className="flex items-start gap-4">
-        <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-app-icon-container text-title-md text-app-on-icon-container">{initials}</span>
+        <span aria-hidden="true" className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-title-md ${gold ? "apple-gold-avatar" : "bg-app-icon-container text-app-on-icon-container"}`}>{initials}</span>
         <div className="min-w-0 flex-1">
           <h1 className="break-words text-headline text-app-primary">{name}</h1>
           <p className="break-all text-body text-app-secondary">{user.email}</p>
           {user.username && <p className="text-label text-app-secondary">@{user.username}</p>}
+          {gold && <span className="apple-gold-badge">{t("profile.goldRank")}</span>}
         </div>
       </div>
     </header>

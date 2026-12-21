@@ -1,0 +1,182 @@
+/* Apple triple-model diagram. Scoped to this template only. */
+
+.apple-triple-model {
+  --apple-triple-green: #3ee08a;
+  --apple-triple-gray: #7b8494;
+  --apple-triple-card: #12182c;
+  margin: 1.25rem 0 1.5rem;
+  padding: 1.15rem 1rem 1.2rem;
+  border-radius: 1.4rem;
+  color: #f4f7ff;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgb(62 224 138 / 12%), transparent 46%),
+    var(--apple-triple-card);
+  box-shadow: 0 16px 36px rgb(7 11 22 / 28%);
+}
+
+.apple-triple-model-header p:first-child {
+  margin: 0;
+  color: var(--apple-triple-green);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.apple-triple-model-header h2 {
+  margin: .35rem 0 .4rem;
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+
+.apple-triple-model-header p:last-child,
+.apple-triple-detail,
+.apple-triple-fill,
+.apple-triple-status,
+.apple-triple-started {
+  color: #c5cbe0;
+  font-size: .88rem;
+  line-height: 1.5;
+}
+
+.apple-triple-diagram {
+  position: relative;
+  width: 100%;
+  max-width: 24rem;
+  aspect-ratio: 360 / 292;
+  margin: 1.1rem auto .4rem;
+}
+
+.apple-triple-arrows {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.apple-triple-arrow {
+  fill: none;
+  stroke: var(--apple-triple-gray);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.apple-triple-arrow.is-filled {
+  stroke: var(--apple-triple-green);
+}
+
+.apple-triple-node {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  gap: .22rem;
+  width: 4.6rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  transform: translate(-50%, -50%);
+}
+
+.apple-triple-node small {
+  max-width: 4.5rem;
+  overflow: hidden;
+  color: #d7dcf0;
+  font-size: .64rem;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.apple-triple-cycle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.85rem;
+  height: 2.85rem;
+  border: 2px solid #5b6474;
+  border-radius: 50%;
+  background: #2a3140;
+  color: #9aa3b2;
+  transition: transform .3s ease, border-color .3s ease, background .3s ease, color .3s ease, box-shadow .3s ease;
+}
+
+.apple-triple-node-self .apple-triple-cycle {
+  width: 3.35rem;
+  height: 3.35rem;
+}
+
+.apple-triple-node-leaf {
+  width: 3.3rem;
+}
+
+.apple-triple-node-leaf .apple-triple-cycle {
+  width: 2.05rem;
+  height: 2.05rem;
+}
+
+.apple-triple-node-leaf small {
+  font-size: .58rem;
+}
+
+.apple-triple-node.is-filled .apple-triple-cycle {
+  border-color: #1f9d5c;
+  background: var(--apple-triple-green);
+  color: #07351c;
+  box-shadow: 0 0 0 4px rgb(62 224 138 / 16%);
+}
+
+.apple-triple-check {
+  position: absolute;
+  right: -.15rem;
+  bottom: -.1rem;
+  display: grid;
+  place-items: center;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: #0d1324;
+  color: var(--apple-triple-green);
+}
+
+.apple-triple-node.is-selected .apple-triple-cycle {
+  transform: scale(1.06);
+  box-shadow: 0 0 0 3px rgb(62 203 255 / 28%);
+}
+
+.apple-triple-start {
+  min-height: 2.85rem;
+  padding: .7rem 1.4rem;
+  border: 0;
+  border-radius: 999px;
+  color: #07351c;
+  font-weight: 750;
+  background: linear-gradient(135deg, #7af0b0, #3ee08a 55%, #22c56e);
+  box-shadow: 0 10px 24px rgb(62 224 138 / 24%);
+}
+
+.apple-triple-start:disabled {
+  opacity: .7;
+}
+
+.apple-triple-actions {
+  display: grid;
+  justify-items: start;
+  gap: .55rem;
+  margin-top: .85rem;
+}
+
+.apple-triple-complete {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  margin: 0;
+  color: var(--apple-triple-green);
+  font-weight: 700;
+}
+
+@media (max-width: 380px) {
+  .apple-triple-node { width: 4.1rem; }
+  .apple-triple-node-leaf .apple-triple-cycle { width: 1.85rem; height: 1.85rem; }
+}

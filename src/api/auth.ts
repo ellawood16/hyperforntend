@@ -18,6 +18,8 @@ export type UserProfile = {
   email_verified: boolean;
   is_vip: boolean;
   invited_vip_count: number;
+  gold_rank: boolean;
+  triple_model_completed: boolean;
   two_factor_enabled: boolean;
   new_device_challenge_enabled: boolean;
   account_closed: boolean;

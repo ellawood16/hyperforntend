@@ -6,8 +6,9 @@ import { TopBar } from "@/components/layout/TopBar";
 import { Button } from "@/components/shared/Button";
 import { useI18n, useT } from "@/i18n/I18nProvider";
 import { useAuth } from "@/state/AuthContext";
-import { siteConfig } from "@/config/site";
+import { brandConfig, siteConfig } from "@/config/site";
 import { facebookShareUrl, referralSharePayload, telegramShareUrl } from "./shareLinks";
+import { AppleTripleModel } from "./templates/AppleTripleModel";
 
 type InviteeProps = {
   summary: Awaited<ReturnType<typeof getReferrals>> | undefined;
@@ -78,6 +79,7 @@ export function TeamPage({ embedded = false }: { embedded?: boolean }) {
         <div className="referral-invite-panel"><div className="referral-link-row"><span>{t("referral.networkYou")}</span><strong dir="ltr">{user?.memo || "—"}</strong><button type="button" disabled={!user?.memo} aria-label={t("common.copy")} onClick={() => { if (user?.memo) void navigator.clipboard.writeText(user.memo).then(() => setCopied(true)).catch(() => setCopyError(true)); }}><Copy size={17}/></button></div><div className="referral-link-row"><span>{t("referral.yourLink")}</span><strong dir="ltr">{link || t("referral.codeUnavailable")}</strong><button type="button" disabled={!link} onClick={() => void copy()} aria-label={t("common.copy")}><Copy size={17}/></button></div>
           <div className="referral-share-actions"><a className="referral-share-facebook" href={link ? shareFacebook : undefined} target="_blank" rel="noopener noreferrer" aria-disabled={!link} onClick={copyFacebookShare}><span className="referral-social-facebook">f</span><small>Facebook</small></a><a className="referral-share-telegram" href={link ? shareTelegram : undefined} target="_blank" rel="noopener noreferrer" aria-disabled={!link}><span><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 3.5 18 20c-.2 1.1-.9 1.4-1.8.9l-5.1-3.8-2.5 2.4c-.3.3-.5.5-1 .5l.4-5.2 9.4-8.5c.4-.4-.1-.6-.6-.2L5.1 13.4.1 11.8c-1.1-.4-1.1-1.1.2-1.6L19.8 2.7c.9-.3 1.9.2 1.7.8Z"/></svg></span><small>Telegram</small></a><button className={`referral-share-copy${copied ? " is-copied" : ""}`} type="button" disabled={!link} onClick={() => void copy()}><span>{copied ? <Check size={20}/> : <Copy size={20}/>}</span><small>{t(copied ? "common.copied" : "common.copy")}</small></button></div>{facebookHint && <p role="status">{t("referral.facebookShareHint")}</p>}{copyError && <p role="alert">{t("referral.copyError")}</p>}</div>
       </section>
+      {brandConfig.style === "apple" && !embedded && <AppleTripleModel />}
       {!embedded && <>
       <section className="referral-overview" aria-label={t("referral.overview")}>
         <h2 className="text-title font-semibold">{t("referral.overview")}</h2>

@@ -38,6 +38,38 @@ export function getReferrals(page = 1, pageSize = 10) {
   return http.get<ReferralSummary>("/api/referral/my-referrals/", { page, page_size: pageSize });
 }
 
+export type TripleModelBranch = {
+  name: string;
+  qualified: boolean;
+  capital_usdt: string;
+  second_level_qualified: number;
+  second_level: boolean[];
+  branch_complete: boolean;
+};
+
+export type TripleModelProgress = {
+  started: boolean;
+  started_at: string | null;
+  completed: boolean;
+  completed_at: string | null;
+  gold_rank: boolean;
+  capital_required: string;
+  capital_usdt: string;
+  self_qualified: boolean;
+  directs_qualified: number;
+  branches_complete: number;
+  objectives_met: boolean;
+  directs: TripleModelBranch[];
+};
+
+export function getTripleModel() {
+  return http.get<TripleModelProgress>("/api/referral/triple-model/");
+}
+
+export function startTripleModel() {
+  return http.post<TripleModelProgress>("/api/referral/triple-model/start/");
+}
+
 export function checkInvite(code: string) {
   return http.get<{ valid: true }>(`/api/referral/invite/${encodeURIComponent(code)}/`);
 }
