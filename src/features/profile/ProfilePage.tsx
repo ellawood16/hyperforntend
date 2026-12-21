@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ArrowLeft, BadgeCheck, Bell, BookOpen, Check, ChevronRight, Languages, LogOut, Palette, ShieldCheck, Trash2, UserRound, Users } from "lucide-react";
 import { changePassword, deleteAccount, updateLoginSecurity, updateProfile, type ProfileUpdate, type UserProfile } from "@/api/auth";
+import { EmailConfirmCard } from "./EmailConfirmCard";
 import { ApiError } from "@/api/types";
 import { getKycStatus, type KycStatusResponse } from "@/api/kyc";
 import { Button } from "@/components/shared/Button";
@@ -24,6 +25,7 @@ type HomeProps = {
   theme: string;
   language: string;
   onLogout: () => void;
+  onRefresh: () => Promise<void>;
 };
 
 function fullName(user: UserProfile) {
@@ -48,7 +50,7 @@ function AppleProfileIcon({ kind }: { kind: "personal" | "security" | "password"
   return <svg className={`apple-profile-icon apple-profile-icon--${kind}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{kind === "personal" ? <><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/></> : kind === "security" ? <><path d="M12 2 20 5v6c0 5-3 8-8 11-5-3-8-6-8-11V5z"/><path d="m9 12 2 2 4-4"/></> : <><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></>}</svg>;
 }
 
-function ProfileOverview({ user, name, kyc, t, open, theme, language, onLogout }: HomeProps) {
+function ProfileOverview({ user, name, kyc, t, open, theme, language, onLogout, onRefresh }: HomeProps) {
   const initials = name.split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
   const rows: Array<{ label: string; hint: string; action: () => void; icon: typeof UserRound }> = [
     { label: t("profile.personal"), hint: t("profile.personalHint"), action: () => open("personal"), icon: UserRound },
@@ -56,6 +58,7 @@ function ProfileOverview({ user, name, kyc, t, open, theme, language, onLogout }
   ];
   if (brandConfig.style !== "apple") return <div className={`profile-layout profile-layout--${brandConfig.style}`}>
     <header className="profile-card"><span className="profile-avatar">{initials}</span><div><small>{t("profile.account")}</small><h1>{name}</h1><p>{user.email}</p>{user.username && <p>@{user.username}</p>}</div></header>
+    {!user.email_verified && <section className="rounded-[0.7rem] border border-app bg-app-surface p-5"><EmailConfirmCard user={user} onRefresh={onRefresh} /></section>}
     {brandConfig.style !== "anon" && <button className="profile-status-card" type="button" onClick={() => open("identity")}><ShieldCheck /><span><strong>{t("profile.identity")}</strong><small>{t(statusBody(kyc?.kyc_status ?? user.kyc_status))}</small></span><b>{t(statusKey(kyc?.kyc_status ?? user.kyc_status))}</b><ChevronRight /></button>}
     <section className="profile-menu"><h2>{t("profile.accountSecurity")}</h2><div>{rows.map(({label, hint, action, icon: Icon}) => <button key={label} type="button" onClick={action}><Icon /><span><strong>{label}</strong><small>{hint}</small></span><ChevronRight /></button>)}</div></section>
     <section className="profile-menu"><h2>{t("profile.preferences")}</h2><div><button type="button" onClick={() => open("preferences")}><Palette/><span><strong>{t("profile.theme")}</strong><small>{t(theme === "dark" ? "profile.themeDark" : "profile.themeLight")}</small></span><ChevronRight/></button><button type="button" onClick={() => open("preferences")}><Languages/><span><strong>{t("profile.language")}</strong><small>{t(language === "ar" ? "profile.languageArabic" : "profile.languageEnglish")}</small></span><ChevronRight/></button><Link to="/team"><Users/><span><strong>{t("referral.team")}</strong></span><ChevronRight/></Link><Link to="/notifications"><Bell/><span><strong>{t("profile.notifications")}</strong></span><ChevronRight/></Link></div></section>
@@ -83,6 +86,7 @@ function ProfileOverview({ user, name, kyc, t, open, theme, language, onLogout }
       </span>
       <ChevronRight className="h-5 w-5 text-app-secondary rtl:rotate-180" aria-hidden="true" />
     </button>
+    {!user.email_verified && <section className="border-b border-app py-4"><EmailConfirmCard user={user} onRefresh={onRefresh} /></section>}
     <section className="profile-security-section">
       <h2 className="mb-3 text-title-md text-app-primary">{t("profile.accountSecurity")}</h2>
       <div className="profile-security-tiles">{rows.map(({ label, hint, action, icon: Icon }, index) => <button key={label} type="button" onClick={action}
@@ -227,9 +231,7 @@ function SecurityDetails({ user, t, onPassword, onDelete, onRefresh }: {
   ];
   return <div className="space-y-6">
     <div className="border-b border-app pb-5">
-      <p className="text-label text-app-secondary">{t("profile.emailVerification")}</p>
-      <p className="break-all text-body-lg text-app-primary">{user.email}</p>
-      <p className="text-body text-app-secondary">{t(user.email_verified ? "profile.verified" : "profile.notVerified")}</p>
+      <EmailConfirmCard user={user} onRefresh={onRefresh} />
     </div>
     <section className="space-y-2">
       <h2 className="mb-3 text-title-md text-app-primary">{t("profile.loginProtection")}</h2>
@@ -361,7 +363,7 @@ export function ProfilePage() {
       : view === "identity" ? "profile.identity"
       : "profile.preferences",
   );
-  const props: HomeProps = { user, name: fullName(user), kyc: kyc.data, t, open, theme, language, onLogout: () => void signOut() };
+  const props: HomeProps = { user, name: fullName(user), kyc: kyc.data, t, open, theme, language, onLogout: () => void signOut(), onRefresh: refreshUser };
   return <>
     <main className="px-4 pb-8 pt-6">
     {feedback && <p role="status" className="mb-4 text-body text-app-success">{t(feedback)}</p>}

@@ -26,7 +26,7 @@ export function EmailStep({ onResolved }: { onResolved: (email: string, nextStep
     setLoading(true);
     try {
       const result = await checkAvailability(trimmed);
-      if (!result.next_step || !["register", "verify_email", "login"].includes(result.next_step)) {
+      if (!result.next_step || !["register", "login"].includes(result.next_step)) {
         setError(t("common.somethingWrong"));
         setCanRetry(true);
         return;

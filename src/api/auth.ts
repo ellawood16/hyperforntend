@@ -36,7 +36,7 @@ export function getProfile() {
   return http.get<UserProfile>("/api/auth/user/");
 }
 
-export type EmailNextStep = "register" | "verify_email" | "login";
+export type EmailNextStep = "register" | "login";
 
 export function checkAvailability(email: string) {
   return http.post<{ email_available: boolean | null; username_available: boolean | null; next_step: EmailNextStep | null }>(
@@ -61,7 +61,7 @@ export function register(payload: RegisterPayload, language: "en" | "ar") {
     ...getMarketingAttribution(),
   };
   return http.post<{ email: string; first_name: string; last_name: string; memo: string }>(
-    "/api/auth/register/",
+    "/api/auth/web/register/",
     body,
     { skipAuthRetry: true },
   );

@@ -102,7 +102,8 @@ async function rawRequest<T>(path: string, options: RequestOptions): Promise<T> 
     body: isMultipart ? options.body as FormData : options.body !== undefined ? JSON.stringify(options.body) : undefined,
   });
 
-  if (res.ok && (path === "/api/auth/web/login/" ||
+  if (res.ok && (path === "/api/auth/web/register/" ||
+      path === "/api/auth/web/login/" ||
       path === "/api/auth/web/login/challenge/confirm/" ||
       path === "/api/auth/web/logout/")) {
     csrfPromise = null;

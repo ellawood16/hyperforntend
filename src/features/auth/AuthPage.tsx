@@ -104,7 +104,7 @@ export function AuthPage() {
         language,
       );
       clearInvite();
-      goto({ kind: "verifyEmail", email: step.email });
+      goto({ kind: "registrationChoice", email: step.email });
     } catch (err) {
       if (err instanceof ApiError && err.fieldErrors && typeof err.fieldErrors === "object" && "referrer_memo" in err.fieldErrors) {
         clearInvite();
@@ -121,7 +121,7 @@ export function AuthPage() {
     setError(undefined);
     try {
       await confirmEmailVerification(step.email, code);
-      goto({ kind: "registrationChoice", email: step.email });
+      goto({ kind: "loginPassword", email: step.email });
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -204,8 +204,7 @@ export function AuthPage() {
           <EmailStep
             onResolved={(email, nextStep) =>
               goto({
-                kind: nextStep === "register" ? "registerName"
-                  : nextStep === "verify_email" ? "verifyEmail" : "loginPassword",
+                kind: nextStep === "register" ? "registerName" : "loginPassword",
                 email,
               })
             }
@@ -266,7 +265,7 @@ export function AuthPage() {
       break;
 
     case "registrationChoice":
-      panel = <AuthLayout><RegistrationChoice onWeb={() => goto({ kind: "loginPassword", email: step.email })} /></AuthLayout>;
+      panel = <AuthLayout><RegistrationChoice onWeb={() => { void enterApp(); }} /></AuthLayout>;
       break;
 
     case "loginChallenge":

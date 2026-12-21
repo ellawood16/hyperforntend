@@ -18,6 +18,7 @@ test("public signup and recovery failures do not refresh or end an unrelated ses
     assert.equal(init?.credentials, "include");
     if (path.endsWith("/csrf/")) return Response.json({ csrf_token: "test-csrf" });
     assert.equal((init?.headers as Record<string, string>)["X-CSRF-Token"], "test-csrf");
+    if (path.endsWith("/web/register/")) assert.equal(path, "/api/auth/web/register/");
     return Response.json({ detail: "Validation failed.", code: "validation_error" }, { status: 401 });
   });
   const calls = [

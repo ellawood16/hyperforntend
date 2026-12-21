@@ -62,7 +62,7 @@ export function useSendFlow(asset: WalletAsset) {
       } else if (err instanceof Error && err.message.startsWith("transfer.")) {
         setError(err.message);
       } else if (err instanceof ApiError) {
-        setError(err.code === "withdrawals_off" ? "transfer.paused" : err.code === "account_frozen" ? "transfer.frozen" : err.code === "demo_profit_locked" ? "transfer.demoProfitLocked" : "transfer.rejected");
+        setError(err.code === "withdrawals_off" ? "transfer.paused" : err.code === "account_frozen" ? "transfer.frozen" : err.code === "demo_profit_locked" ? "transfer.demoProfitLocked" : err.code === "email_verification_required" ? "transfer.emailVerificationRequired" : "transfer.rejected");
       } else setError("transfer.loadError");
     } finally { lock.current = false; setBusy(false); }
   }
