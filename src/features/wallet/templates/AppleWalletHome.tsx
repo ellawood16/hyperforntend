@@ -49,14 +49,14 @@ export function AppleWalletHome({ model }: { model: WalletHomeModel }) {
         <span>{t("wallet.totalBalance")}</span>
         <button type="button" aria-label={t(balanceHidden ? "wallet.showBalance" : "wallet.hideBalance")} onClick={() => setBalanceHidden(value => !value)}>{balanceHidden ? <Eye size={18}/> : <EyeOff size={18}/>}</button>
       </div>
-      {isPending ? <Skeleton className="apple-balance-card-skeleton" /> : isError ? <p className="apple-balance-card-error">{t("wallet.balanceUnavailable")}</p> : <p className="apple-balance-card-amount" dir="ltr">{balanceHidden ? "••••••" : suffixUsd(wallet?.total_balance)}</p>}
+      {isPending ? <Skeleton className="apple-balance-card-skeleton" /> : isError ? <p className="apple-balance-card-error">{t("wallet.balanceUnavailable")}</p> : <p className="apple-balance-card-amount" data-tour="balance" dir="ltr">{balanceHidden ? "••••••" : suffixUsd(wallet?.total_balance)}</p>}
       {!isPending && !isError && <p className="apple-balance-card-change" dir="ltr">{balanceHidden ? "•••• | ••••" : moveLabel(move.dollars, move.percent)}</p>}
       <a className="apple-balance-card-assets" href="#apple-home-assets">
         <span><Coins size={18} aria-hidden="true" />{t("wallet.assets")}</span>
         <span dir="ltr">{isPending || isError ? "—" : displayMoney(wallet?.total_balance)}<ChevronRight className="apple-balance-card-chevron" size={18} aria-hidden="true" /></span>
       </a>
       <nav className="apple-balance-card-actions" aria-label={t("wallet.actions")}>
-        <Link to="/receive"><Plus size={18} aria-hidden="true" />{t("wallet.deposit")}</Link>
+        <Link to="/receive" data-tour="deposit"><Plus size={18} aria-hidden="true" />{t("wallet.deposit")}</Link>
         <Link to="/send"><ArrowUp size={18} aria-hidden="true" />{t("wallet.withdraw")}</Link>
       </nav>
     </section>

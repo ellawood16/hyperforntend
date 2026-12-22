@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./onboarding.css";
+@import "./auth.css";
 @import "./copy-plans.css";
 
 .apk-icon { display: inline-block; flex-shrink: 0; width: calc(var(--spacing) * 5.25); height: calc(var(--spacing) * 5.25); background: currentColor; mask: var(--apk-icon) center / contain no-repeat; }

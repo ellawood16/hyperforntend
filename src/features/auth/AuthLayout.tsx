@@ -16,13 +16,13 @@ export function AuthLayout({
   const t = useT();
   return (
     <div className="onboarding-auth">
-      <div className="onboarding-auth-nav">
-        {onBack && (
+      {onBack && (
+        <div className="onboarding-auth-nav">
           <button type="button" onClick={onBack} aria-label={t("common.back")} className="onboarding-auth-back">
             <ChevronLeft className="h-5 w-5 rtl:rotate-180" />
           </button>
-        )}
-      </div>
+        </div>
+      )}
       {(title || subtitle) && (
         <div className="onboarding-auth-heading">
           {title && <h1>{title}</h1>}

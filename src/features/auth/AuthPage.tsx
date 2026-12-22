@@ -3,12 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { useT, useI18n } from "@/i18n/I18nProvider";
 import { useAuth } from "@/state/AuthContext";
 import { AuthLayout } from "./AuthLayout";
-import { OnboardingShell, onboardingScenes } from "./OnboardingShell";
-import { WelcomeStep } from "./steps/WelcomeStep";
-import { EmailStep } from "./steps/EmailStep";
-import { LoginPasswordStep } from "./steps/LoginPasswordStep";
-import { RegisterNameStep } from "./steps/RegisterNameStep";
-import { RegisterPasswordStep } from "./steps/RegisterPasswordStep";
+import { AuthShell } from "./AuthShell";
+import { LoginForm } from "./steps/LoginForm";
+import { RegisterForm, type RegisterFormValues } from "./steps/RegisterForm";
 import { CodeStep } from "./steps/CodeStep";
 import { ForgotPasswordRequestStep } from "./steps/ForgotPasswordRequestStep";
 import { ForgotPasswordConfirmStep } from "./steps/ForgotPasswordConfirmStep";
@@ -23,20 +20,25 @@ import {
   isLoginChallenge,
 } from "@/api/auth";
 import { ApiError } from "@/api/types";
-import { clearInvite, pendingInvite } from "@/features/referrals/inviteStorage";
+import { clearInvite } from "@/features/referrals/inviteStorage";
 import { RegistrationChoice } from "@/features/referrals/RegistrationChoice";
 
 type Step =
-  | { kind: "welcome" }
-  | { kind: "email" }
-  | { kind: "loginPassword"; email: string }
-  | { kind: "registerName"; email: string }
-  | { kind: "registerPassword"; email: string; firstName: string; lastName: string }
+  | { kind: "login"; email?: string }
+  | { kind: "register" }
   | { kind: "verifyEmail"; email: string }
   | { kind: "registrationChoice"; email: string }
   | { kind: "loginChallenge"; email: string; challengeId: string }
   | { kind: "forgotRequest"; email: string }
   | { kind: "forgotConfirm"; email: string };
+
+function fieldError(err: unknown, field: string): string | undefined {
+  if (!(err instanceof ApiError) || !err.fieldErrors || typeof err.fieldErrors !== "object") return undefined;
+  const value = (err.fieldErrors as Record<string, unknown>)[field];
+  if (typeof value === "string") return value;
+  if (Array.isArray(value) && typeof value[0] === "string") return value[0];
+  return undefined;
+}
 
 export function AuthPage() {
   const t = useT();
@@ -52,18 +54,23 @@ export function AuthPage() {
     const code = params.get("code")?.replace(/\D/g, "").slice(0, 6) ?? "";
     return email ? { email, code } : undefined;
   })();
-  const [step, setStep] = useState<Step>(verificationLink ? { kind: "verifyEmail", email: verificationLink.email } : { kind: "welcome" });
+  const [step, setStep] = useState<Step>(
+    verificationLink
+      ? { kind: "verifyEmail", email: verificationLink.email }
+      : { kind: "register" },
+  );
   const [initialVerificationCode] = useState(verificationLink?.code ?? "");
   useEffect(() => {
     if (verificationLink) window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
   }, []);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string>();
+  const [registerFieldErrors, setRegisterFieldErrors] = useState<Partial<Record<keyof RegisterFormValues, string>>>();
   const [resendLoading, setResendLoading] = useState(false);
-  const [sceneIndex, setSceneIndex] = useState(0);
 
   const goto = (next: Step) => {
     setError(undefined);
+    setRegisterFieldErrors(undefined);
     setStep(next);
   };
 
@@ -75,14 +82,13 @@ export function AuthPage() {
     navigate("/", { replace: true });
   };
 
-  const handleLogin = async (password: string) => {
-    if (step.kind !== "loginPassword") return;
+  const handleLogin = async (email: string, password: string) => {
     setLoading(true);
     setError(undefined);
     try {
-      const result = await login(step.email, password, language);
+      const result = await login(email, password, language);
       if (isLoginChallenge(result)) {
-        goto({ kind: "loginChallenge", email: step.email, challengeId: result.challenge_id });
+        goto({ kind: "loginChallenge", email, challengeId: result.challenge_id });
       } else {
         await enterApp();
       }
@@ -93,23 +99,40 @@ export function AuthPage() {
     }
   };
 
-  const handleRegisterPassword = async (password: string) => {
-    if (step.kind !== "registerPassword") return;
+  const handleRegister = async (values: RegisterFormValues) => {
     setLoading(true);
     setError(undefined);
+    setRegisterFieldErrors(undefined);
     try {
       await register(
-        { email: step.email, password, first_name: step.firstName, last_name: step.lastName,
-          referrer_memo: pendingInvite() ?? undefined },
+        {
+          email: values.email,
+          password: values.password,
+          first_name: values.firstName,
+          last_name: values.lastName,
+          referrer_memo: values.inviteCode || undefined,
+        },
         language,
       );
       clearInvite();
-      goto({ kind: "registrationChoice", email: step.email });
+      goto({ kind: "registrationChoice", email: values.email });
     } catch (err) {
-      if (err instanceof ApiError && err.fieldErrors && typeof err.fieldErrors === "object" && "referrer_memo" in err.fieldErrors) {
+      const nextFieldErrors: Partial<Record<keyof RegisterFormValues, string>> = {
+        firstName: fieldError(err, "first_name"),
+        lastName: fieldError(err, "last_name"),
+        email: fieldError(err, "email"),
+        password: fieldError(err, "password"),
+        inviteCode: fieldError(err, "referrer_memo"),
+      };
+      if (Object.values(nextFieldErrors).some(Boolean)) {
+        setRegisterFieldErrors(nextFieldErrors);
+        if (nextFieldErrors.inviteCode) clearInvite();
+      } else if (err instanceof ApiError && err.fieldErrors && typeof err.fieldErrors === "object" && "referrer_memo" in err.fieldErrors) {
         clearInvite();
         setError(t("referral.inviteExpired"));
-      } else setError(errorMessage(err));
+      } else {
+        setError(errorMessage(err));
+      }
     } finally {
       setLoading(false);
     }
@@ -121,7 +144,7 @@ export function AuthPage() {
     setError(undefined);
     try {
       await confirmEmailVerification(step.email, code);
-      goto({ kind: "loginPassword", email: step.email });
+      goto({ kind: "login", email: step.email });
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -175,7 +198,7 @@ export function AuthPage() {
     setError(undefined);
     try {
       await confirmPasswordReset(step.email, code, newPassword, confirmPassword);
-      goto({ kind: "loginPassword", email: step.email });
+      goto({ kind: "login", email: step.email });
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -183,74 +206,40 @@ export function AuthPage() {
     }
   };
 
-  const isWelcome = step.kind === "welcome";
-  const scene = onboardingScenes[sceneIndex] ?? onboardingScenes[0];
+  const showTabs = step.kind === "login" || step.kind === "register";
 
   let panel: ReactNode;
   switch (step.kind) {
-    case "welcome":
+    case "login":
       panel = (
-        <WelcomeStep
-          active={sceneIndex}
-          onActiveChange={setSceneIndex}
-          onContinue={() => goto({ kind: "email" })}
-        />
-      );
-      break;
-
-    case "email":
-      panel = (
-        <AuthLayout onBack={() => goto({ kind: "welcome" })} title={t("auth.welcomeTitle")} subtitle={t("auth.welcomeSubtitle")}>
-          <EmailStep
-            onResolved={(email, nextStep) =>
-              goto({
-                kind: nextStep === "register" ? "registerName" : "loginPassword",
-                email,
-              })
-            }
-          />
-        </AuthLayout>
-      );
-      break;
-
-    case "loginPassword":
-      panel = (
-        <AuthLayout onBack={() => goto({ kind: "email" })} title={t("auth.loginTitle")} subtitle={step.email}>
-          <LoginPasswordStep
+        <AuthLayout title={t("auth.loginTitle")} subtitle={t("auth.loginSubtitle")}>
+          <LoginForm
+            initialEmail={step.email}
             loading={loading}
             error={error}
             onSubmit={handleLogin}
-            onForgotPassword={() => goto({ kind: "forgotRequest", email: step.email })}
+            onForgotPassword={(email) => goto({ kind: "forgotRequest", email })}
           />
         </AuthLayout>
       );
       break;
 
-    case "registerName":
+    case "register":
       panel = (
-        <AuthLayout onBack={() => goto({ kind: "email" })} title={t("auth.registerTitle")}>
-          <RegisterNameStep
-            onSubmit={(firstName, lastName) => goto({ kind: "registerPassword", email: step.email, firstName, lastName })}
+        <AuthLayout title={t("auth.registerTitle")} subtitle={t("auth.registerSubtitle")}>
+          <RegisterForm
+            loading={loading}
+            error={error}
+            fieldErrors={registerFieldErrors}
+            onSubmit={handleRegister}
           />
-        </AuthLayout>
-      );
-      break;
-
-    case "registerPassword":
-      panel = (
-        <AuthLayout
-          onBack={() => goto({ kind: "registerName", email: step.email })}
-          title={t("auth.registerTitle")}
-          subtitle={step.email}
-        >
-          <RegisterPasswordStep loading={loading} error={error} onSubmit={handleRegisterPassword} />
         </AuthLayout>
       );
       break;
 
     case "verifyEmail":
       panel = (
-        <AuthLayout onBack={() => goto({ kind: "email" })} title={t("auth.verifyEmailTitle")} subtitle={t("auth.verifyEmailSubtitle", { email: step.email })}>
+        <AuthLayout onBack={() => goto({ kind: "login", email: step.email })} title={t("auth.verifyEmailTitle")} subtitle={t("auth.verifyEmailSubtitle", { email: step.email })}>
           <CodeStep
             initialCode={initialVerificationCode}
             submitLabel={t("auth.verifyEmailButton")}
@@ -271,7 +260,7 @@ export function AuthPage() {
     case "loginChallenge":
       panel = (
         <AuthLayout
-          onBack={() => goto({ kind: "loginPassword", email: step.email })}
+          onBack={() => goto({ kind: "login", email: step.email })}
           title={t("auth.challengeTitle")}
           subtitle={t("auth.challengeSubtitle", { email: step.email })}
         >
@@ -283,7 +272,7 @@ export function AuthPage() {
     case "forgotRequest":
       panel = (
         <AuthLayout
-          onBack={() => goto({ kind: "loginPassword", email: step.email })}
+          onBack={() => goto({ kind: "login", email: step.email })}
           title={t("auth.forgotTitle")}
           subtitle={t("auth.forgotSubtitle")}
         >
@@ -302,12 +291,28 @@ export function AuthPage() {
   }
 
   return (
-    <OnboardingShell
-      scene={scene}
-      mode={isWelcome ? "welcome" : "auth"}
-      panelKey={step.kind}
-    >
+    <AuthShell>
+      {showTabs && (
+        <div className="auth-tabs" role="tablist" aria-label={t("auth.accountTabs")}>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={step.kind === "login"}
+            onClick={() => goto({ kind: "login", email: step.kind === "login" ? step.email : undefined })}
+          >
+            {t("auth.login")}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={step.kind === "register"}
+            onClick={() => goto({ kind: "register" })}
+          >
+            {t("auth.createAccount")}
+          </button>
+        </div>
+      )}
       {panel}
-    </OnboardingShell>
+    </AuthShell>
   );
 }

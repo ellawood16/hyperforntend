@@ -8,7 +8,7 @@ import { I18nProvider } from "../src/i18n/I18nProvider";
 import { NewUserGuide } from "../src/features/guide/NewUserGuide";
 import type { OnboardingState } from "../src/api/onboarding";
 
-function renderGuide(style: "anon" | "apple" | "binance", state: OnboardingState) {
+function renderGuide(style: "anon" | "apple" | "binance", state: OnboardingState, path = "/") {
   const previousStyle = brandConfig.style;
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   client.setQueryData(["onboarding"], state);
@@ -17,7 +17,7 @@ function renderGuide(style: "anon" | "apple" | "binance", state: OnboardingState
     return renderToStaticMarkup(
       <QueryClientProvider client={client}>
         <I18nProvider>
-          <MemoryRouter>
+          <MemoryRouter initialEntries={[path]}>
             <NewUserGuide />
           </MemoryRouter>
         </I18nProvider>
@@ -36,22 +36,29 @@ const pending: OnboardingState = {
   withdraw_locked_amount: "0.000000",
 };
 
-test("each template renders its own new-user guide", () => {
+test("each template renders its own coach-mark guide on the deposit button", () => {
   const anon = renderGuide("anon", pending);
-  assert.match(anon, /anon-new-user-guide/);
-  assert.match(anon, /Two steps to get started/);
-  assert.doesNotMatch(anon, /apple-new-user-guide|binance-new-user-guide/);
+  assert.match(anon, /guide-coach--anon/);
+  assert.match(anon, /Fund your account/);
+  assert.match(anon, /Press this button to open your deposit address/);
+  assert.doesNotMatch(anon, /Show deposit|guide-coach--apple|guide-coach--binance/);
 
   const apple = renderGuide("apple", pending);
-  assert.match(apple, /apple-new-user-guide/);
-  assert.match(apple, /data-on="true"/);
+  assert.match(apple, /guide-coach--apple/);
+  assert.match(apple, /Skip guide/);
 
   const binance = renderGuide("binance", pending);
-  assert.match(binance, /binance-new-user-guide/);
-  assert.match(binance, /Show deposit/);
+  assert.match(binance, /guide-coach--binance/);
+  assert.match(binance, /100 dollars/);
 });
 
-test("a credited practice signal shows the withdrawal lock, and a finished guide stays hidden", () => {
+test("the notifications hint tells the user to press the real button, and a finished guide stays hidden", () => {
+  const practice = renderGuide("apple", pending, "/notifications");
+  assert.match(practice, /A practice signal arrived/);
+  assert.match(practice, /Press Implement/);
+  assert.match(practice, /DEM-SIG-USD/);
+  assert.doesNotMatch(practice, /Show the signal/);
+
   const profit = renderGuide("anon", {
     ...pending,
     demo: { ...pending.demo, credited: true },
@@ -60,7 +67,7 @@ test("a credited practice signal shows the withdrawal lock, and a finished guide
   });
   assert.match(profit, /\+5 USDT/);
   assert.match(profit, /after your first USDT deposit is credited/);
-  assert.doesNotMatch(profit, /Skip guide/);
+  assert.match(profit, /Skip guide/);
 
   const done = renderGuide("anon", { ...pending, status: "completed" });
   assert.equal(done, "");

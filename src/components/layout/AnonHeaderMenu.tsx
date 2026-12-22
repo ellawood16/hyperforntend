@@ -66,7 +66,7 @@ export function AnonHeaderMenu() {
   const close = () => setOpen(false);
   const title = view === "menu" ? t("common.menu") : t(`anonMenu.${view}`);
   return <div className="anon-header-menu">
-    <Link to="/notifications" aria-label={t("nav.notifications")}><Bell size={20} aria-hidden="true" /></Link>
+    <Link to="/notifications" data-tour="notifications" aria-label={t("nav.notifications")}><Bell size={20} aria-hidden="true" /></Link>
     <button type="button" aria-label={t("common.menu")} aria-haspopup="dialog" aria-controls="anon-header-sheet" aria-expanded={open} onClick={() => { setView("menu"); setOpen(true); }}><Menu size={22} aria-hidden="true" /></button>
     <dialog ref={dialog} id="anon-header-sheet" className="anon-header-sheet" aria-labelledby="anon-menu-heading" onCancel={event => { event.preventDefault(); close(); }} onClick={event => { if (event.target === event.currentTarget) close(); }}>
       <div ref={panel} className="anon-header-sheet-panel">

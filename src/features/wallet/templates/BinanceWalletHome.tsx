@@ -13,8 +13,8 @@ export function BinanceWalletHome({ model }: { model: WalletHomeModel }) {
 
     <section className="brand-balance" aria-labelledby="brand-balance-title">
       <div className="brand-balance-label"><span id="brand-balance-title">{t("wallet.totalBalance")}</span><button type="button" aria-label={t(balanceHidden ? "wallet.showBalance" : "wallet.hideBalance")} onClick={() => setBalanceHidden(!balanceHidden)}>{balanceHidden ? <Eye size={18} /> : <EyeOff size={18} />}</button></div>
-      {isPending ? <Skeleton className="h-12 w-48" /> : isError ? <p>{t("wallet.balanceUnavailable")}</p> : <p className="brand-balance-amount" dir="ltr">{displayMoney(wallet?.total_balance)}</p>}
-      <Link className="brand-deposit" to="/receive">{t("wallet.receive")} <ArrowDownLeft size={18}/></Link>
+      {isPending ? <Skeleton className="h-12 w-48" /> : isError ? <p>{t("wallet.balanceUnavailable")}</p> : <p className="brand-balance-amount" data-tour="balance" dir="ltr">{displayMoney(wallet?.total_balance)}</p>}
+      <Link className="brand-deposit" to="/receive" data-tour="deposit">{t("wallet.receive")} <ArrowDownLeft size={18}/></Link>
     </section>
     <nav className="brand-actions" aria-label={t("wallet.actions")}>
       <Link to="/send"><ArrowUpRight /><span>{t("wallet.send")}</span></Link>

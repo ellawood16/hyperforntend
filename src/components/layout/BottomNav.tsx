@@ -21,13 +21,13 @@ export function BottomNav() {
       <div className="apple-dock">
         <nav className="apple-dock-pill">
           {items.map(({ to, labelKey }) => (
-            <NavLink key={labelKey} to={to} end={to === "/"} className={({ isActive }) => cn("apple-dock-item", isActive && "apple-dock-item-active")}>
+            <NavLink key={labelKey} to={to} end={to === "/"} data-tour={to === "/" ? "home" : undefined} className={({ isActive }) => cn("apple-dock-item", isActive && "apple-dock-item-active")}>
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{to === "/" ? <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/> : to === "/activity" ? <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></> : to.startsWith("/asset") ? <><path d="M3 19h18M4 15l5-5 4 3 7-8"/><path d="M16 5h4v4"/></> : <><circle cx="12" cy="8" r="3.5"/><path d="M5 21c0-4 3-6 7-6s7 2 7 6"/></>}</svg>
               {t(labelKey)}
             </NavLink>
           ))}
         </nav>
-        <NavLink to="/notifications" className={({ isActive }) => cn("apple-dock-scan", isActive && "apple-dock-scan-active")} aria-label={t("nav.notifications")}>
+        <NavLink to="/notifications" data-tour="notifications" className={({ isActive }) => cn("apple-dock-scan", isActive && "apple-dock-scan-active")} aria-label={t("nav.notifications")}>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 8.5a6 6 0 0 1 12 0c0 7 2.5 7 2.5 9h-17c0-2 2.5-2 2.5-9"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>
         </NavLink>
       </div>
@@ -41,6 +41,7 @@ export function BottomNav() {
             key={to}
             to={to}
             end={to === "/"}
+            data-tour={to === "/" ? "home" : undefined}
             className={({ isActive }) =>
               cn(
                 "flex flex-1 flex-col items-center gap-1 py-3 text-caption",

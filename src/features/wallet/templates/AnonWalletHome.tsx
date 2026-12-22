@@ -25,11 +25,11 @@ export function AnonWalletHome({ model }: { model: WalletHomeModel }) {
           {balanceHidden ? <Eye size={18} /> : <EyeOff size={18} />}
         </button>
       </div>
-      {isPending ? <Skeleton className="h-12 w-48" /> : isError ? <p>{t("wallet.balanceUnavailable")}</p> : <p className="anon-wallet-amount" dir="ltr">{displayMoney(wallet?.total_balance)}</p>}
+      {isPending ? <Skeleton className="h-12 w-48" /> : isError ? <p>{t("wallet.balanceUnavailable")}</p> : <p className="anon-wallet-amount" data-tour="balance" dir="ltr">{displayMoney(wallet?.total_balance)}</p>}
     </section>
     <nav className="anon-wallet-transfers" aria-label={t("wallet.actions")}>
       <Link to="/send"><ArrowUpRight aria-hidden="true" />{t("wallet.send")}</Link>
-      <Link to="/receive"><ArrowDownLeft aria-hidden="true" />{t("wallet.receive")}</Link>
+      <Link to="/receive" data-tour="deposit"><ArrowDownLeft aria-hidden="true" />{t("wallet.receive")}</Link>
     </nav>
     <nav className="anon-wallet-shortcuts" aria-label={t("wallet.actions")}>
       {SHORTCUTS.map(({ to, icon: Icon, label }) => <Link to={to} key={to}>

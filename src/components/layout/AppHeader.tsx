@@ -17,7 +17,7 @@ export function AppHeader() {
   const matches = wallet.data?.assets.filter(asset => [asset.symbol, asset.name, asset.display_code].some(value => value.toLocaleLowerCase().includes(query))).slice(0, 5) ?? [];
   return <header className="app-main-header">
     {brandConfig.style !== "anon" && <nav className="app-header-actions" aria-label={t("wallet.actions")}>
-      <Link className="app-header-notifications" to="/notifications" aria-label={t("nav.notifications")}><Bell size={20} aria-hidden="true"/></Link>
+      <Link className="app-header-notifications" to="/notifications" data-tour="notifications" aria-label={t("nav.notifications")}><Bell size={20} aria-hidden="true"/></Link>
       <label className="app-header-language"><Globe2 size={20} aria-hidden="true"/><select value={language} onChange={event => setLanguage(event.target.value === "ar" ? "ar" : "en")} aria-label={t("profile.language")}><option value="en">{t("profile.languageEnglish")}</option><option value="ar">{t("profile.languageArabic")}</option></select></label>
     </nav>}
     <div className="app-header-search" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false); }}>

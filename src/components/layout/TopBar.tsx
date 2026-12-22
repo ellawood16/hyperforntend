@@ -9,7 +9,7 @@ export function TopBar({ title, back, action }: { title: string; back?: boolean;
   return (
     <header className="app-page-header sticky top-0 z-10 flex items-center gap-3 bg-app-background px-4 py-4">
       {back && (
-        <button onClick={() => navigate(-1)} aria-label={t("common.back")} className="app-header-back">
+        <button onClick={() => navigate(-1)} aria-label={t("common.back")} className="app-header-back" data-tour="back">
           <ChevronLeft className="h-6 w-6 rtl:rotate-180" />
         </button>
       )}

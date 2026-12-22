@@ -7,16 +7,20 @@ import { Skeleton } from "@/components/shared/Skeleton";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { getNotifications, getUnreadCount, markAllNotificationsRead, type NotificationCategory } from "@/api/notifications";
+import { usePracticeOnboarding } from "@/features/guide/useNewUserGuide";
 
 import { NotificationRow } from "./components/NotificationRow";
 import { NotificationPermissionCard } from "./components/NotificationPermissionCard";
+import { PracticeSignalNotice } from "./components/PracticeSignalNotice";
 
 export function NotificationsPage() {
   const t = useT();
   const { language } = useI18n();
   const queryClient = useQueryClient();
+  const practice = usePracticeOnboarding();
 
   const [category, setCategory] = useState<NotificationCategory>("signals");
+  const showPractice = practice.active && category === "signals";
   const { data, isPending, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
     queryKey: ["notifications", "inbox", category],
     initialPageParam: undefined as string | undefined,
@@ -67,7 +71,9 @@ export function NotificationsPage() {
 
         {isError && <ErrorState onRetry={() => refetch()} />}
 
-        {!isError && notifications && notifications.length === 0 && <EmptyState message={t(category === "signals" ? "notif.signalsEmpty" : "notif.otherEmpty")} />}
+        {showPractice && <PracticeSignalNotice />}
+
+        {!isError && notifications && notifications.length === 0 && !showPractice && <EmptyState message={t(category === "signals" ? "notif.signalsEmpty" : "notif.otherEmpty")} />}
 
         {notifications?.map((notification) => (
           <NotificationRow key={notification.id} notification={notification} language={language} />

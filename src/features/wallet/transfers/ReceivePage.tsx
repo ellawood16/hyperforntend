@@ -8,6 +8,7 @@ import { TopBar } from "@/components/layout/TopBar";
 import { Button } from "@/components/shared/Button";
 import { Skeleton } from "@/components/shared/Skeleton";
 import { ErrorState } from "@/components/shared/ErrorState";
+import { markTourAddressCopied } from "@/features/guide/useNewUserGuide";
 import { AssetPicker, assetKey } from "./AssetPicker";
 import { AddressQr } from "./AddressQr";
 import { isWalletAddress } from "./amounts";
@@ -23,7 +24,7 @@ export function ReceivePage() {
   const asset = assets.find(item => assetKey(item) === selected) ?? assets[0];
   const address = wallet.data?.address ?? "";
   const copy = async () => {
-    try { await navigator.clipboard.writeText(address); setFeedback("common.copied"); }
+    try { await navigator.clipboard.writeText(address); setFeedback("common.copied"); markTourAddressCopied(); }
     catch { setFeedback("transfer.copyError"); }
   };
   return <div className="asset-detail-view"><TopBar back title={t("wallet.receive")} /><div className="space-y-6 px-4 pb-6">
@@ -32,7 +33,7 @@ export function ReceivePage() {
       <AddressQr address={address} label={t("transfer.qrLabel", { token: asset.symbol, network: asset.network_name })} />
       <p className="text-center text-body text-app-secondary">{t("transfer.receiveWarning", { token: asset.symbol, network: asset.network_name })}</p>
       <div className="space-y-2"><p className="text-label text-app-secondary">{t("transfer.yourAddress")}</p><p dir="ltr" className="select-all break-all text-center font-mono text-body text-app-primary">{address}</p></div>
-      <Button fullWidth onClick={() => void copy()}>{feedback === "common.copied" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}{t("transfer.copyAddress")}</Button>
+      <Button fullWidth data-tour="copy-address" onClick={() => void copy()}>{feedback === "common.copied" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}{t("transfer.copyAddress")}</Button>
       {typeof navigator.share === "function" && <Button fullWidth variant="ghost" onClick={async () => {
         try { await navigator.share({ title: t("wallet.receive"), text: `${asset.symbol} · ${asset.network_name}\n${address}` }); }
         catch (err) { if (!(err instanceof DOMException && err.name === "AbortError")) setFeedback("transfer.shareError"); }

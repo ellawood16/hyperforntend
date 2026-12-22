@@ -14,7 +14,7 @@ export function ProtectedRoute() {
     );
   }
 
-  // No /auth route — show onboarding/login in place so the URL never becomes /auth.
+  // No /auth route — show login/register in place so the URL never becomes /auth.
   if (status === "unauthenticated") {
     return <AuthPage />;
   }

@@ -10,9 +10,10 @@ type Props = {
   to: string;
   implemented: boolean;
   onActivate?: () => void;
+  tourId?: string;
 };
 
-export function SignalImplementAction({ to, implemented, onActivate }: Props) {
+export function SignalImplementAction({ to, implemented, onActivate, tourId }: Props) {
   const t = useT();
   const style = brandConfig.style === "apple" || brandConfig.style === "binance" ? brandConfig.style : "anon";
 
@@ -29,6 +30,7 @@ export function SignalImplementAction({ to, implemented, onActivate }: Props) {
     <Link
       to={to}
       className={`signal-implement signal-implement--${style}`}
+      data-tour={tourId}
       onClick={onActivate}
     >
       {t("notif.implement")}
