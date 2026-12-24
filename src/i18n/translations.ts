@@ -423,6 +423,11 @@ export const translations = {
       skip: "Skip guide",
       error: "Could not add the practice profit. Try again.",
     },
+    gallery: {
+      title: "Photo gallery",
+      empty: "Photos will appear here.",
+      open: "Open photo",
+    },
     profile: {
       title: "Profile",
       account: "Account",
@@ -980,6 +985,11 @@ export const translations = {
       done: "تم",
       skip: "تخطي الدليل",
       error: "تعذر إضافة ربح التجربة. حاول مرة أخرى.",
+    },
+    gallery: {
+      title: "معرض صور",
+      empty: "ستظهر الصور هنا.",
+      open: "فتح الصورة",
     },
     profile: {
       title: "أنا",

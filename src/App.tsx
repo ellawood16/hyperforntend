@@ -23,6 +23,7 @@ import { SendPage } from "@/features/wallet/transfers/SendPage";
 import { ReceivePage } from "@/features/wallet/transfers/ReceivePage";
 import { InviteLandingPage } from "@/features/referrals/InviteLandingPage";
 import { TeamPage } from "@/features/referrals/TeamPage";
+import { GalleryPage } from "@/features/gallery/GalleryPage";
 import { CopyTradePage } from "@/features/copy/CopyTradePage";
 import { AppleSignalGuidePage } from "@/features/guide/AppleSignalGuidePage";
 
@@ -54,6 +55,7 @@ export function App() {
                       <Route path="/profile" element={<ProfilePage />} />
                       <Route path="/profile/identity" element={<IdentityVerificationPage />} />
                       <Route path="/team" element={<TeamPage />} />
+                      <Route path="/gallery" element={<GalleryPage />} />
                       <Route path="/copy" element={<CopyTradePage />} />
                       <Route path="/how" element={<AppleSignalGuidePage />} />
                     </Route>

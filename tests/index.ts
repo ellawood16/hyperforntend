@@ -8,3 +8,4 @@ import "./auth.test";
 import "./kyc-templates.test";
 import "./transactions.test";
 import "./new-user-guide.test";
+import "./gallery.test";

@@ -3,7 +3,7 @@ import { useT } from "@/i18n/I18nProvider";
 import { Skeleton } from "@/components/shared/Skeleton";
 import type { WalletAsset } from "@/api/wallet";
 import type { WalletHomeModel } from "../useWalletHome";
-import { ArrowUp, ChevronRight, Coins, Eye, EyeOff, Plus } from "lucide-react";
+import { ArrowUp, ChevronRight, Coins, Eye, EyeOff, Plus, Users } from "lucide-react";
 import { TeamPage } from "@/features/referrals/TeamPage";
 import { CopyTradePage } from "@/features/copy/CopyTradePage";
 import { WalletCoinPreview } from "../components/WalletCoinPreview";
@@ -70,5 +70,6 @@ export function AppleWalletHome({ model }: { model: WalletHomeModel }) {
     </section>
     <CopyTradePage preview />
     <TeamPage embedded />
+    <Link className="apple-home-team" to="/team"><Users size={18} aria-hidden="true" />{t("referral.team")}</Link>
   </main>;
 }

@@ -469,6 +469,21 @@
   border-radius: .85rem;
 }
 
+.apple-home-team {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-height: 3rem;
+  margin-top: 1rem;
+  padding: .7rem 1rem;
+  border-radius: 999px;
+  background: #fff;
+  color: #16161d;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
 .apple-home .referral-info article {
   margin-bottom: 0;
   padding: 1rem 0;
